@@ -186,6 +186,28 @@
                   <filter id="blurSteam" x="-50%" y="-20%" width="200%" height="140%">
                     <feGaussianBlur stdDeviation="3.2"/>
                   </filter>
+                  <filter id="blurMix" x="-20%" y="-80%" width="140%" height="260%">
+                    <feGaussianBlur stdDeviation="3.6"/>
+                  </filter>
+
+                  <linearGradient id="streamEspresso" gradientUnits="userSpaceOnUse" x1="280" y1="0" x2="252" y2="640">
+                    <stop offset="0" stop-color="#E3AF7A" stop-opacity="0"/>
+                    <stop offset=".07" stop-color="#DCA46C"/>
+                    <stop offset=".45" stop-color="#BF7B46"/>
+                    <stop offset="1" stop-color="#8A4522"/>
+                  </linearGradient>
+                  <linearGradient id="streamMilk" gradientUnits="userSpaceOnUse" x1="280" y1="0" x2="252" y2="640">
+                    <stop offset="0" stop-color="#FFF9EF" stop-opacity="0"/>
+                    <stop offset=".07" stop-color="#FFF6E8"/>
+                    <stop offset=".55" stop-color="#F6E7D0"/>
+                    <stop offset="1" stop-color="#E9D0AE"/>
+                  </linearGradient>
+                  <linearGradient id="streamFoam" gradientUnits="userSpaceOnUse" x1="280" y1="0" x2="252" y2="640">
+                    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+                    <stop offset=".07" stop-color="#FFFDF8"/>
+                    <stop offset=".6" stop-color="#FFF6E8"/>
+                    <stop offset="1" stop-color="#F2DEC2"/>
+                  </linearGradient>
                   <filter id="blurSoft" x="-40%" y="-40%" width="180%" height="180%">
                     <feGaussianBlur stdDeviation="8"/>
                   </filter>
@@ -218,35 +240,66 @@
                 <!-- Стекло: задняя стенка -->
                 <path d="M96 152 L125 610 Q128 650 166 650 L354 650 Q392 650 395 610 L424 152 Z" fill="url(#glassBodyGrad)" stroke="#F4EBDD" stroke-opacity=".72" stroke-width="2.2" stroke-linejoin="round"/>
 
+                <!-- Струя: льётся сверху, а наполненные слои прячут её нижнюю часть -->
+                <g class="streams" aria-hidden="true">
+                  <g class="stream stream--espresso">
+                    <path class="stream__body" pathLength="1" d="M292 2 C 280 54 272 112 264 168 C 254 238 262 300 256 372 C 252 430 250 520 256 636" fill="none" stroke="url(#streamEspresso)" stroke-width="8.5" stroke-linecap="round"/>
+                  </g>
+                  <g class="stream stream--milk">
+                    <path class="stream__body" pathLength="1" d="M286 2 C 275 58 266 110 262 166 C 256 236 260 296 255 366 C 252 430 254 520 257 636" fill="none" stroke="url(#streamMilk)" stroke-width="8" stroke-linecap="round"/>
+                  </g>
+                  <g class="stream stream--foam">
+                    <path class="stream__body" pathLength="1" d="M288 2 C 278 56 268 112 262 166 C 254 238 258 300 256 372 C 252 434 254 520 257 636" fill="none" stroke="url(#streamFoam)" stroke-width="9" stroke-linecap="round"/>
+                  </g>
+                </g>
+
                 <!-- Слои напитка: каждый растёт вверх от своей линии поверхности -->
                 <g clip-path="url(#glassInner)">
                   <g class="pour-layer pour-layer--espresso" style="transform-origin: 260px 650px">
-                    <rect x="70" y="468" width="380" height="190" fill="url(#espressoGrad)"/>
-                    <ellipse cx="260" cy="468" rx="140" ry="16.5" fill="#A45A2E"/>
-                    <ellipse cx="260" cy="468" rx="140" ry="16.5" fill="none" stroke="#F0B171" stroke-opacity=".5" stroke-width="1.5"/>
-                    <path d="M142 484 Q260 501 378 484" fill="none" stroke="#FFD3A4" stroke-opacity=".22" stroke-width="2"/>
+                    <g class="layer-wave">
+                      <rect x="70" y="468" width="380" height="190" fill="url(#espressoGrad)"/>
+                      <ellipse cx="260" cy="468" rx="140" ry="16.5" fill="#A45A2E"/>
+                      <ellipse cx="260" cy="468" rx="140" ry="16.5" fill="none" stroke="#F0B171" stroke-opacity=".5" stroke-width="1.5"/>
+                      <path d="M142 484 Q260 501 378 484" fill="none" stroke="#FFD3A4" stroke-opacity=".22" stroke-width="2"/>
+                    </g>
                   </g>
 
                   <g class="pour-layer pour-layer--milk" style="transform-origin: 260px 482px">
-                    <rect x="70" y="338" width="380" height="144" fill="url(#milkGrad)"/>
-                    <ellipse cx="260" cy="340" rx="146" ry="17.5" fill="#FCF6EB"/>
-                    <ellipse cx="260" cy="340" rx="146" ry="17.5" fill="none" stroke="#FFFDF8" stroke-opacity=".8" stroke-width="1.5"/>
-                    <path d="M150 364 Q260 380 370 364" fill="none" stroke="#B98455" stroke-opacity=".2" stroke-width="2"/>
+                    <g class="layer-wave">
+                      <rect x="70" y="338" width="380" height="144" fill="url(#milkGrad)"/>
+                      <ellipse cx="260" cy="340" rx="146" ry="17.5" fill="#FCF6EB"/>
+                      <ellipse cx="260" cy="340" rx="146" ry="17.5" fill="none" stroke="#FFFDF8" stroke-opacity=".8" stroke-width="1.5"/>
+                      <path d="M150 364 Q260 380 370 364" fill="none" stroke="#B98455" stroke-opacity=".2" stroke-width="2"/>
+                    </g>
+                  </g>
+
+                  <!-- Мягкое смешивание на границе эспрессо и молока -->
+                  <g class="blend blend--espresso-milk" aria-hidden="true">
+                    <path d="M60 474 C 110 460 156 488 206 478 C 254 468 296 492 344 480 C 390 470 422 484 462 472 L462 506 C 424 516 388 500 344 510 C 296 520 252 498 204 508 C 154 518 112 492 60 506 Z" fill="#8A4522" opacity=".4" filter="url(#blurMix)"/>
+                    <path d="M64 480 C 114 468 158 492 208 482 C 256 472 298 494 346 484 C 390 476 424 488 460 478" fill="none" stroke="#E3B488" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/>
                   </g>
 
                   <g class="pour-layer pour-layer--foam" style="transform-origin: 260px 352px">
-                    <path d="M70 352 L70 328 Q86 330 94 312 Q106 290 130 296 Q146 280 170 288 Q190 274 212 284 Q232 274 254 284 Q274 272 296 282 Q318 274 338 286 Q358 276 378 292 Q400 292 408 310 Q422 326 450 328 L450 352 Z" fill="url(#foamGrad)"/>
-                    <g fill="#FFFDF8" fill-opacity=".86" stroke="#E3C6A1" stroke-width="1">
-                      <circle cx="148" cy="322" r="4.4"/>
-                      <circle cx="178" cy="310" r="3"/>
-                      <circle cx="208" cy="320" r="5.2"/>
-                      <circle cx="240" cy="306" r="2.8"/>
-                      <circle cx="268" cy="316" r="4"/>
-                      <circle cx="300" cy="304" r="3.2"/>
-                      <circle cx="330" cy="316" r="4.8"/>
-                      <circle cx="360" cy="306" r="2.8"/>
-                      <circle cx="380" cy="324" r="3.6"/>
+                    <g class="layer-wave">
+                      <path d="M70 352 L70 328 Q86 330 94 312 Q106 290 130 296 Q146 280 170 288 Q190 274 212 284 Q232 274 254 284 Q274 272 296 282 Q318 274 338 286 Q358 276 378 292 Q400 292 408 310 Q422 326 450 328 L450 352 Z" fill="url(#foamGrad)"/>
+                      <g class="foam-bubbles" fill="#FFFDF8" fill-opacity=".86" stroke="#E3C6A1" stroke-width="1">
+                        <circle class="bubble" cx="148" cy="322" r="4.4"/>
+                        <circle class="bubble" cx="178" cy="310" r="3"/>
+                        <circle class="bubble" cx="208" cy="320" r="5.2"/>
+                        <circle class="bubble" cx="240" cy="306" r="2.8"/>
+                        <circle class="bubble" cx="268" cy="316" r="4"/>
+                        <circle class="bubble" cx="300" cy="304" r="3.2"/>
+                        <circle class="bubble" cx="330" cy="316" r="4.8"/>
+                        <circle class="bubble" cx="360" cy="306" r="2.8"/>
+                        <circle class="bubble" cx="380" cy="324" r="3.6"/>
+                      </g>
                     </g>
+                  </g>
+
+                  <!-- Мягкое смешивание на границе молока и пенки -->
+                  <g class="blend blend--milk-foam" aria-hidden="true">
+                    <path d="M60 338 C 112 328 156 350 208 342 C 256 334 298 354 346 344 C 392 334 424 348 462 338 L462 370 C 424 380 390 366 346 376 C 298 386 256 366 208 374 C 156 382 112 358 60 370 Z" fill="#F3DFC2" opacity=".62" filter="url(#blurMix)"/>
+                    <path d="M64 346 C 114 336 158 356 210 348 C 258 340 300 358 348 348 C 392 340 424 352 460 342" fill="none" stroke="#FFFDF8" stroke-opacity=".66" stroke-width="2.6" stroke-linecap="round"/>
                   </g>
 
                   <!-- Объём: затемнение по краям и свет внутри -->
@@ -282,7 +335,10 @@
 
             <div class="pour">
               <div class="pour__head">
-                <span class="pour__label">Собираем час</span>
+                <span class="pour__label-wrap">
+                  <span class="pour__label">Собираем час</span>
+                  <span class="pour__done">Час готов</span>
+                </span>
                 <span class="pour__minutes"><b data-minutes>60</b><span> / 60 минут</span></span>
               </div>
 
@@ -447,22 +503,41 @@
         </div>
 
         <div class="hit__art reveal" aria-hidden="true">
-          <svg viewBox="0 0 520 620" focusable="false">
+          <svg class="raf" viewBox="0 0 520 620" focusable="false">
             <defs>
-              <linearGradient id="hitCup" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="rafCupGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#FFFBF4"/>
                 <stop offset=".55" stop-color="#F6E7D0"/>
                 <stop offset="1" stop-color="#E2C39A"/>
               </linearGradient>
-              <linearGradient id="hitFoam" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#FFFCF6"/>
-                <stop offset="1" stop-color="#F0D8B6"/>
+              <linearGradient id="rafHandleGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#F6E7D0"/>
+                <stop offset="1" stop-color="#DDBB8F"/>
               </linearGradient>
-              <filter id="hitBlur" x="-30%" y="-30%" width="160%" height="160%">
+              <linearGradient id="rafFoamGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FFF8EC"/>
+                <stop offset=".5" stop-color="#F6E3C6"/>
+                <stop offset="1" stop-color="#E9CB9F"/>
+              </linearGradient>
+              <radialGradient id="rafHoneyPool" cx="40%" cy="35%" r="75%">
+                <stop offset="0" stop-color="#FFD97F"/>
+                <stop offset=".55" stop-color="#F0AE3D"/>
+                <stop offset="1" stop-color="#D98A26"/>
+              </radialGradient>
+              <linearGradient id="rafHoneyGrad" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="290">
+                <stop offset="0" stop-color="#F9C868"/>
+                <stop offset=".45" stop-color="#F3B245"/>
+                <stop offset="1" stop-color="#D98A26"/>
+              </linearGradient>
+              <clipPath id="rafSurface">
+                <ellipse cx="240" cy="266" rx="148" ry="52"/>
+              </clipPath>
+              <filter id="hitBlur" x="-30%" y="-60%" width="160%" height="220%">
                 <feGaussianBlur stdDeviation="9"/>
               </filter>
             </defs>
 
+            <!-- Фон и декор секции -->
             <circle cx="260" cy="310" r="228" fill="#F4EBDD"/>
             <circle cx="260" cy="310" r="247" fill="none" stroke="#2A1A14" stroke-opacity=".30" stroke-width="1.6" stroke-dasharray="2 11"/>
             <circle cx="108" cy="126" r="11" fill="#FF6B2C"/>
@@ -470,39 +545,108 @@
             <path d="M420 106l7 18 18 7-18 7-7 18-7-18-18-7 18-7z" fill="#2A1A14" opacity=".82"/>
             <path d="M80 430l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#2A1A14" opacity=".55"/>
 
-            <g fill="none" stroke="#2A1A14" stroke-opacity=".24" stroke-width="11" stroke-linecap="round">
-              <path d="M190 196 C 172 174 202 158 188 134 C 178 116 194 106 190 94"/>
-              <path d="M252 190 C 234 168 266 152 250 126 C 240 108 256 98 252 86"/>
-              <path d="M314 196 C 296 174 326 158 312 134 C 302 116 318 106 314 94"/>
+            <!-- Пар над кружкой -->
+            <g class="raf-steam" aria-hidden="true">
+              <path class="raf-steam__wisp raf-steam__wisp--1" d="M176 196 C 160 172 190 154 176 126 C 166 106 182 92 174 72" fill="none" stroke="#2A1A14" stroke-opacity=".25" stroke-width="11" stroke-linecap="round"/>
+              <path class="raf-steam__wisp raf-steam__wisp--2" d="M238 190 C 222 164 252 146 236 116 C 226 96 244 82 236 60" fill="none" stroke="#2A1A14" stroke-opacity=".25" stroke-width="9" stroke-linecap="round"/>
+              <path class="raf-steam__wisp raf-steam__wisp--3" d="M304 196 C 288 174 318 156 302 128 C 292 108 310 94 302 74" fill="none" stroke="#2A1A14" stroke-opacity=".25" stroke-width="10" stroke-linecap="round"/>
             </g>
 
-            <ellipse cx="256" cy="514" rx="176" ry="26" fill="#2A1A14" opacity=".2" filter="url(#hitBlur)"/>
-            <ellipse cx="256" cy="506" rx="150" ry="20" fill="#F9F1E6" stroke="#2A1A14" stroke-width="7"/>
+            <!-- Тень и блюдце -->
+            <ellipse cx="256" cy="532" rx="188" ry="26" fill="#2A1A14" opacity=".22" filter="url(#hitBlur)"/>
+            <ellipse cx="252" cy="512" rx="172" ry="24" fill="#F9F1E6" stroke="#2A1A14" stroke-width="7"/>
 
-            <path d="M352 292 C 448 282 458 428 352 446 L352 406 C 412 394 412 330 352 332 Z" fill="#F6E7D0" stroke="#2A1A14" stroke-width="7" stroke-linejoin="round"/>
+            <!-- Ручка кружки -->
+            <path d="M392 294 C 486 280 506 424 384 448 L388 406 C 446 394 448 334 392 334 Z" fill="url(#rafHandleGrad)" stroke="#2A1A14" stroke-width="7" stroke-linejoin="round"/>
 
-            <path d="M104 232 H356 L338 446 Q333 500 278 500 H182 Q127 500 122 446 Z" fill="url(#hitCup)" stroke="#2A1A14" stroke-width="7" stroke-linejoin="round"/>
-            <path d="M114 376 Q 184 352 258 370 T 345 362" fill="none" stroke="#FF6B2C" stroke-width="9" stroke-linecap="round"/>
-            <path d="M114 394 Q 184 370 258 388 T 345 380" fill="none" stroke="#FF6B2C" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+            <!-- Корпус кружки -->
+            <path d="M74 252 C 80 334 94 412 118 460 C 134 488 178 494 240 494 C 302 494 346 488 362 460 C 386 412 400 334 406 252 Z" fill="url(#rafCupGrad)" stroke="#2A1A14" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M108 384 Q 166 362 240 378 T 372 366" fill="none" stroke="#FF6B2C" stroke-width="10" stroke-linecap="round"/>
+            <path d="M110 402 Q 168 380 240 396 T 371 384" fill="none" stroke="#FF6B2C" stroke-width="3.6" stroke-linecap="round" opacity=".55"/>
+            <path d="M118 310 C 114 356 120 404 134 440" fill="none" stroke="#FFFDF8" stroke-opacity=".6" stroke-width="9" stroke-linecap="round"/>
 
-            <ellipse cx="230" cy="232" rx="126" ry="34" fill="#FFF9EF" stroke="#2A1A14" stroke-width="7"/>
-            <ellipse cx="230" cy="232" rx="104" ry="24" fill="url(#hitFoam)"/>
+            <!-- Кромка кружки -->
+            <ellipse cx="240" cy="252" rx="168" ry="66" fill="#FFF9EF" stroke="#2A1A14" stroke-width="7"/>
 
-            <g transform="rotate(-40 320 212)">
-              <rect x="306" y="198" width="150" height="26" rx="10" fill="#A45A2A" stroke="#2A1A14" stroke-width="7"/>
-              <path d="M326 211 H438" stroke="#D8935A" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+            <!-- Поверхность рафа: спираль, крошка, корица, мёд -->
+            <g clip-path="url(#rafSurface)">
+              <ellipse cx="240" cy="266" rx="148" ry="52" fill="url(#rafFoamGrad)"/>
+              <path d="M92 266 A 148 52 0 0 1 388 266" fill="none" stroke="#8A4A24" stroke-opacity=".18" stroke-width="14"/>
+
+              <g transform="translate(240 266) scale(1 0.35135)">
+                <g class="raf-swirl" data-raf-swirl transform="rotate(18)">
+                  <path d="M11.5 3.5 L12.5 5.9 L13.0 8.6 L13.0 11.5 L12.4 14.6 L11.2 17.7 L9.3 20.7 L6.8 23.5 L3.7 26.0 L-0.0 28.0 L-4.2 29.5 L-8.9 30.3 L-13.8 30.4 L-18.9 29.7 L-24.0 28.1 L-29.1 25.6 L-33.9 22.2 L-38.3 17.9 L-42.1 12.9 L-45.3 7.1 L-47.6 0.7 L-49.0 -6.3 L-49.4 -13.6 L-48.6 -21.1 L-46.6 -28.7 L-43.5 -36.1 L-39.2 -43.2 L-33.7 -49.8 L-27.1 -55.6 L-19.6 -60.6 L-11.2 -64.5 L-2.0 -67.2 L7.7 -68.6 L17.7 -68.5 L27.9 -67.0 L37.9 -63.9 L47.7 -59.3 L56.9 -53.2 L65.3 -45.7 L72.6 -36.9 L78.8 -26.8 L83.6 -15.8 L86.7 -4.0 L88.2 8.5 L87.8 21.2 L85.6 34.1 L81.5 46.7 L75.5 58.8 L67.7 70.1 L58.2 80.4 L47.2 89.4 L34.7 96.8 L21.1 102.5 L6.5 106.2 L-8.7 107.8 L-24.2 107.3 L-39.7 104.5 L-54.8 99.4 L-69.4 92.1 L-82.9 82.7 L-95.2 71.2" fill="none" stroke="#F1D7B4" stroke-width="15" stroke-linecap="round" opacity=".95"/>
+                  <path d="M11.5 3.5 L12.5 5.9 L13.0 8.6 L13.0 11.5 L12.4 14.6 L11.2 17.7 L9.3 20.7 L6.8 23.5 L3.7 26.0 L-0.0 28.0 L-4.2 29.5 L-8.9 30.3 L-13.8 30.4 L-18.9 29.7 L-24.0 28.1 L-29.1 25.6 L-33.9 22.2 L-38.3 17.9 L-42.1 12.9 L-45.3 7.1 L-47.6 0.7 L-49.0 -6.3 L-49.4 -13.6 L-48.6 -21.1 L-46.6 -28.7 L-43.5 -36.1 L-39.2 -43.2 L-33.7 -49.8 L-27.1 -55.6 L-19.6 -60.6 L-11.2 -64.5 L-2.0 -67.2 L7.7 -68.6 L17.7 -68.5 L27.9 -67.0 L37.9 -63.9 L47.7 -59.3 L56.9 -53.2 L65.3 -45.7 L72.6 -36.9 L78.8 -26.8 L83.6 -15.8 L86.7 -4.0 L88.2 8.5 L87.8 21.2 L85.6 34.1 L81.5 46.7 L75.5 58.8 L67.7 70.1 L58.2 80.4 L47.2 89.4 L34.7 96.8 L21.1 102.5 L6.5 106.2 L-8.7 107.8 L-24.2 107.3 L-39.7 104.5 L-54.8 99.4 L-69.4 92.1 L-82.9 82.7 L-95.2 71.2" fill="none" stroke="#D79A5F" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+                  <path d="M-19.3 -5.1 L-20.1 -8.4 L-20.2 -12.0 L-19.8 -15.8 L-18.6 -19.7 L-16.7 -23.6 L-14.1 -27.2 L-10.8 -30.6 L-6.8 -33.5 L-2.2 -35.9 L2.9 -37.7 L8.5 -38.6 L14.4 -38.8 L20.4 -38.0 L26.6 -36.2 L32.6 -33.4 L38.3 -29.7 L43.6 -25.0 L48.3 -19.4 L52.2 -12.9 L55.3 -5.8 L57.3 2.0 L58.2 10.2 L58.0 18.7 L56.4 27.4 L53.5 35.9 L49.4 44.2 L43.9 51.9 L37.3 59.0 L29.5 65.2 L20.6 70.4 L11.0 74.3 L0.6 76.9 L-10.3 78.0 L-21.5 77.5 L-32.7 75.5 L-43.8 71.7 L-54.4 66.3 L-64.4 59.3 L-73.5 50.9 L-81.4 41.0 L-88.0 29.9 L-93.0 17.8 L-96.4 4.8 L-97.9 -8.8 L-97.4 -22.6 L-95.0 -36.5 L-90.6 -50.2 L-84.2 -63.4 L-75.9 -75.7 L-65.7 -86.9 L-53.9 -96.7 L-40.7 -104.9" fill="none" stroke="#B9743F" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+                  <path d="M12.2 10.3 L11.8 13.2 L10.9 16.2 L9.3 19.1 L7.0 21.8 L4.2 24.3 L0.9 26.4 L-3.0 28.0 L-7.3 29.0 L-11.9 29.3 L-16.7 28.8 L-21.6 27.6 L-26.5 25.5 L-31.2 22.6 L-35.6 18.8 L-39.5 14.3 L-42.8 9.0 L-45.3 3.1 L-47.0 -3.4 L-47.8 -10.3 L-47.5 -17.4 L-46.2 -24.7 L-43.7 -31.9 L-40.1 -38.9 L-35.3 -45.4 L-29.5 -51.4 L-22.8 -56.6 L-15.1 -60.9 L-6.6 -64.1 L2.4 -66.2 L11.9 -66.9 L21.7 -66.2 L31.4 -64.1 L41.0 -60.6 L50.2 -55.5 L58.8 -49.1 L66.5 -41.4 L73.2 -32.4 L78.7 -22.4 L82.7 -11.5 L85.3 0.2 L86.1 12.3 L85.2 24.6 L82.6 36.9 L78.1 49.0 L71.8 60.5 L63.9 71.2 L54.3 80.8 L43.3 89.2 L31.0 96.0 L17.6 101.0 L3.4 104.2 L-11.3 105.4 L-26.3 104.5 L-41.2 101.4" fill="none" stroke="#FFF9EF" stroke-width="3.6" stroke-linecap="round" opacity=".85"/>
+                </g>
+              </g>
+
+              <g class="raf-bits" data-raf-bits>
+              <g class="raf-crumb" data-raf-bit data-kind="crumb" data-rx="58" data-phase="0.35" data-rate="0.92" data-rot="-22" data-scale="1" data-spin="58" transform="translate(294.48 272.99) rotate(-22.0) scale(1)">
+                <ellipse rx="9" ry="5" fill="#FFF3DC" stroke="#8A4A24" stroke-width="2.4"/>
+                <path d="M-4 -1.2 Q 0 -3.6 4 -1" fill="none" stroke="#C98A4B" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+              </g>
+              <g class="raf-crumb" data-raf-bit data-kind="crumb" data-rx="80" data-phase="1.55" data-rate="0.84" data-rot="18" data-scale="0.85" data-spin="-46" transform="translate(241.66 294.10) rotate(18.0) scale(0.85)">
+                <ellipse rx="9" ry="5" fill="#FFF3DC" stroke="#8A4A24" stroke-width="2.4"/>
+                <path d="M-4 -1.2 Q 0 -3.6 4 -1" fill="none" stroke="#C98A4B" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+              </g>
+              <g class="raf-crumb" data-raf-bit data-kind="crumb" data-rx="98" data-phase="2.68" data-rate="0.98" data-rot="-8" data-scale="1.08" data-spin="42" transform="translate(152.26 281.34) rotate(-8.0) scale(1.08)">
+                <ellipse rx="9" ry="5" fill="#FFF3DC" stroke="#8A4A24" stroke-width="2.4"/>
+                <path d="M-4 -1.2 Q 0 -3.6 4 -1" fill="none" stroke="#C98A4B" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+              </g>
+              <g class="raf-crumb" data-raf-bit data-kind="crumb" data-rx="110" data-phase="3.85" data-rate="0.88" data-rot="34" data-scale="0.9" data-spin="-62" transform="translate(156.47 240.85) rotate(34.0) scale(0.9)">
+                <ellipse rx="9" ry="5" fill="#FFF3DC" stroke="#8A4A24" stroke-width="2.4"/>
+                <path d="M-4 -1.2 Q 0 -3.6 4 -1" fill="none" stroke="#C98A4B" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+              </g>
+              <g class="raf-crumb" data-raf-bit data-kind="crumb" data-rx="72" data-phase="4.85" data-rate="1.03" data-rot="-38" data-scale="0.8" data-spin="50" transform="translate(249.88 240.94) rotate(-38.0) scale(0.8)">
+                <ellipse rx="9" ry="5" fill="#FFF3DC" stroke="#8A4A24" stroke-width="2.4"/>
+                <path d="M-4 -1.2 Q 0 -3.6 4 -1" fill="none" stroke="#C98A4B" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+              </g>
+              <g class="raf-crumb" data-raf-bit data-kind="crumb" data-rx="120" data-phase="5.7" data-rate="0.95" data-rot="12" data-scale="0.95" data-spin="40" transform="translate(340.17 242.78) rotate(12.0) scale(0.95)">
+                <ellipse rx="9" ry="5" fill="#FFF3DC" stroke="#8A4A24" stroke-width="2.4"/>
+                <path d="M-4 -1.2 Q 0 -3.6 4 -1" fill="none" stroke="#C98A4B" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+              </g>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="42" data-phase="0.85" data-rate="1.1" transform="translate(267.72 277.09)" r="3.1" fill="#8A4A24"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="56" data-phase="1.95" data-rate="0.95" transform="translate(219.27 284.28)" r="2.5" fill="#B9743F"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="70" data-phase="3.05" data-rate="1.13" transform="translate(170.29 268.25)" r="3.6" fill="#5A3122"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="88" data-phase="4.15" data-rate="0.9" transform="translate(193.08 239.84)" r="2.8" fill="#8A4A24"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="104" data-phase="5.25" data-rate="1.05" transform="translate(293.26 234.61)" r="3.3" fill="#8A4A24"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="114" data-phase="0.1" data-rate="0.87" transform="translate(353.43 270.00)" r="2.6" fill="#8A4A24"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="50" data-phase="5.55" data-rate="1.16" transform="translate(277.15 254.24)" r="3.4" fill="#5A3122"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="76" data-phase="1.15" data-rate="0.93" transform="translate(271.05 290.37)" r="2.9" fill="#8A4A24"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="94" data-phase="2.35" data-rate="1.07" transform="translate(173.94 289.50)" r="3.7" fill="#5A3122"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="118" data-phase="3.45" data-rate="0.97" transform="translate(127.57 253.42)" r="2.3" fill="#B9743F"/>
+              <circle class="raf-speck" data-raf-bit data-kind="speck" data-rx="64" data-phase="4.55" data-rate="1.02" transform="translate(229.65 243.81)" r="3.1" fill="#8A4A24"/>
+              </g>
+
+              <g class="raf-ripples" transform="translate(184 282)">
+                <ellipse class="raf-ripple raf-ripple--1" rx="24" ry="8.5" fill="none" stroke="#F6B94C" stroke-width="2.6" opacity="0"/>
+                <ellipse class="raf-ripple raf-ripple--2" rx="24" ry="8.5" fill="none" stroke="#FFE6A6" stroke-width="2.2" opacity="0"/>
+              </g>
+              <g class="raf-honey-pool" transform="translate(184 282)">
+                <ellipse rx="23" ry="8.4" fill="url(#rafHoneyPool)" stroke="#8A4A24" stroke-width="2.2" stroke-opacity=".6"/>
+                <ellipse cx="-6" cy="-2.2" rx="8" ry="2.6" fill="#FFF1C9" opacity=".85"/>
+              </g>
+            </g>
+            <ellipse cx="240" cy="266" rx="148" ry="52" fill="none" stroke="#2A1A14" stroke-opacity=".3" stroke-width="3"/>
+
+            <!-- Тонкая нить мёда сверху -->
+            <g class="raf-honey" aria-hidden="true">
+              <path d="M216 20 C 205 64 228 104 210 152 C 199 184 204 216 192 246 C 187 260 185 272 184 284" fill="none" stroke="#8A4A24" stroke-width="11" stroke-linecap="round"/>
+              <path d="M216 20 C 205 64 228 104 210 152 C 199 184 204 216 192 246 C 187 260 185 272 184 284" fill="none" stroke="url(#rafHoneyGrad)" stroke-width="5.6" stroke-linecap="round"/>
+              <path class="raf-honey__flow" d="M216 20 C 205 64 228 104 210 152 C 199 184 204 216 192 246 C 187 260 185 272 184 284" pathLength="1" fill="none" stroke="#FFE9B0" stroke-width="2.2" stroke-linecap="round"/>
             </g>
 
-            <g fill="none" stroke="#B56C2E" stroke-width="6" stroke-linecap="round">
-              <path d="M158 228 C 178 212 196 244 220 228 C 244 212 260 242 286 226 C 302 216 314 228 322 236"/>
-              <path d="M180 242 C 200 250 216 236 236 244 C 254 250 272 238 292 242"/>
-            </g>
-            <g fill="#8A4A24">
-              <ellipse cx="176" cy="221" rx="7" ry="3.5" transform="rotate(-24 176 221)"/>
-              <ellipse cx="246" cy="215" rx="6" ry="3" transform="rotate(18 246 215)"/>
-              <ellipse cx="300" cy="229" rx="7" ry="3.2" transform="rotate(-12 300 229)"/>
-              <ellipse cx="212" cy="237" rx="5" ry="2.6" transform="rotate(30 212 237)"/>
-              <ellipse cx="272" cy="252" rx="4.5" ry="2.4" transform="rotate(-20 272 252)"/>
+            <!-- Ложка -->
+            <g class="raf-spoon" data-raf-spoon transform="translate(298.9 250.3) rotate(-24.7)">
+              <path d="M18 0 H96" fill="none" stroke="#2A1A14" stroke-width="20" stroke-linecap="round"/>
+              <path d="M18 0 H96" fill="none" stroke="#C98A4B" stroke-width="9" stroke-linecap="round"/>
+              <path d="M26 -2 H88" fill="none" stroke="#E2B27C" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>
+              <circle cx="101" cy="0" r="11" fill="#C98A4B" stroke="#2A1A14" stroke-width="6"/>
+              <ellipse cx="0" cy="0" rx="27" ry="16" fill="#8A4A24" stroke="#2A1A14" stroke-width="6"/>
+              <ellipse cx="-3" cy="-3" rx="15" ry="8" fill="#C98A4B" opacity=".85"/>
+              <path d="M-11 -3 C -4 -9 8 -8 14 -2" fill="none" stroke="#E2B27C" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
             </g>
           </svg>
           <span class="hit__stamp">хит<br>недели</span>

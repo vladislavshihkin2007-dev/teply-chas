@@ -109,7 +109,6 @@
     // в разметке и CSS уже показан полный стакан и все подписи.
     if (!root.classList.contains('motion') || reduceMotion) return;
 
-    var sticky = hero.querySelector('.hero__sticky');
     var layers = [
       hero.querySelector('.pour-layer--espresso'),
       hero.querySelector('.pour-layer--milk'),
@@ -120,34 +119,44 @@
     var dot = hero.querySelector('.clock__dot');
     var dotGlow = hero.querySelector('.clock__dot-glow');
     var disc = hero.querySelector('.clock__disc');
+    var blends = [
+      hero.querySelector('.blend--espresso-milk'),
+      hero.querySelector('.blend--milk-foam')
+    ];
     var items = Array.prototype.slice.call(hero.querySelectorAll('.pour__item'));
     var bars = Array.prototype.slice.call(hero.querySelectorAll('.pour__track i'));
     var pour = hero.querySelector('.pour');
     var minutesEl = hero.querySelector('[data-minutes]');
     var hintText = hero.querySelector('.hero__hint-text');
 
-    if (!sticky || layers.some(function (el) { return !el; })) return;
+    if (layers.some(function (el) { return !el; })) return;
 
+    // 0 → 60 минут за 6 секунд; шаги идут по очереди, последний — пар
+    var DURATION = 6000;
     var STAGES = [
-      { start: 0.08, end: 0.28 }, // эспрессо
-      { start: 0.28, end: 0.50 }, // молоко
-      { start: 0.50, end: 0.70 }, // пенка
-      { start: 0.70, end: 0.90 }  // пар
+      { start: 0.03, end: 0.28 }, // эспрессо
+      { start: 0.28, end: 0.51 }, // молоко
+      { start: 0.51, end: 0.71 }, // пенка
+      { start: 0.71, end: 0.90 }  // пар
     ];
+    var STREAM_NAMES = ['espresso', 'milk', 'foam'];
     var ARC_RADIUS = 218;
     var ARC_LENGTH = 2 * Math.PI * ARC_RADIUS; // 1369.73
     var CENTER_X = 260;
     var CENTER_Y = 400;
-    var COMPLETE_AT = 0.94;
 
-    var current = 0;
-    var target = 0;
+    var elapsed = 0;       // накопленное время анимации, мс
+    var progress = 0;      // 0..1
     var rafId = null;
-    var running = false;
     var lastTime = 0;
+    var live = false;      // герой на экране и вкладка открыта
+    var visible = false;
+    var finished = false;
     var lastActive = null;
     var lastMinutes = -1;
     var lastComplete = null;
+    var lastPouring = null;
+    var io = null;
 
     function clamp01(value) {
       return value < 0 ? 0 : value > 1 ? 1 : value;
@@ -157,29 +166,27 @@
       return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
 
-    function stageFill(index, progress) {
+    function stageFill(index, p) {
       var stage = STAGES[index];
-      return easeInOut(clamp01((progress - stage.start) / (stage.end - stage.start)));
+      return easeInOut(clamp01((p - stage.start) / (stage.end - stage.start)));
     }
 
-    function readProgress() {
-      var rect = hero.getBoundingClientRect();
-      var total = hero.offsetHeight - sticky.offsetHeight;
-      if (total <= 0) return 0;
-      return clamp01(-rect.top / total);
-    }
-
-    function render(progress) {
+    function render(p) {
       // Три жидких слоя: каждый растёт вверх от своей линии поверхности
       var fills = [];
       for (var i = 0; i < 3; i++) {
-        var fill = stageFill(i, progress);
+        var fill = stageFill(i, p);
         fills.push(fill);
         layers[i].style.transform = 'scaleY(' + fill.toFixed(4) + ')';
       }
 
+      // Смешивание на границах: проявляется вместе с верхним слоем
+      for (var m = 0; m < blends.length; m++) {
+        if (blends[m]) blends[m].style.opacity = fills[m + 1].toFixed(3);
+      }
+
       // Пар
-      var steamFill = stageFill(3, progress);
+      var steamFill = stageFill(3, p);
       fills.push(steamFill);
       if (steam) {
         steam.style.opacity = steamFill.toFixed(3);
@@ -192,8 +199,8 @@
       }
 
       // Часовая шкала: дуга и точка на окружности
-      if (arc) arc.style.strokeDashoffset = (ARC_LENGTH * (1 - progress)).toFixed(2);
-      var angle = (-90 + 360 * progress) * Math.PI / 180;
+      if (arc) arc.style.strokeDashoffset = (ARC_LENGTH * (1 - p)).toFixed(2);
+      var angle = (-90 + 360 * p) * Math.PI / 180;
       var dx = CENTER_X + ARC_RADIUS * Math.cos(angle);
       var dy = CENTER_Y + ARC_RADIUS * Math.sin(angle);
       if (dot) { dot.setAttribute('cx', dx.toFixed(2)); dot.setAttribute('cy', dy.toFixed(2)); }
@@ -201,13 +208,13 @@
 
       // Тёплый диск за стаканом разгорается к финалу
       if (disc) {
-        disc.style.opacity = (0.12 + 0.36 * progress).toFixed(3);
-        disc.style.transform = 'scale(' + (0.9 + 0.1 * progress).toFixed(4) + ')';
+        disc.style.opacity = (0.12 + 0.36 * p).toFixed(3);
+        disc.style.transform = 'scale(' + (0.9 + 0.1 * p).toFixed(4) + ')';
       }
 
       // Активный слой и уже налитые слои
       var states = STAGES.map(function (stage) {
-        return progress >= stage.end ? 2 : progress >= stage.start ? 1 : 0;
+        return p >= stage.end ? 2 : p >= stage.start ? 1 : 0;
       });
       var active = -1;
       for (var s = 0; s < states.length; s++) {
@@ -228,15 +235,26 @@
         if (pour) pour.classList.toggle('has-active', active >= 0);
       }
 
-      // Минуты
-      var minutes = Math.round(progress * 60);
+      // Струя: пока слой наливается (эспрессо, молоко или пенка)
+      var pouring = '';
+      if (active >= 0 && active < 3 && states[active] === 1 && p < 1) {
+        pouring = STREAM_NAMES[active];
+      }
+      if (pouring !== lastPouring) {
+        lastPouring = pouring;
+        if (pouring) hero.setAttribute('data-pouring', pouring);
+        else hero.removeAttribute('data-pouring');
+      }
+
+      // Минуты: 0 → 60 за шесть секунд
+      var minutes = Math.round(p * 60);
       if (minutes !== lastMinutes) {
         lastMinutes = minutes;
         if (minutesEl) minutesEl.textContent = String(minutes);
       }
 
-      // Финал
-      var complete = progress >= COMPLETE_AT;
+      // Финал: на 60 минутах появляется «Час готов»
+      var complete = p >= 1;
       if (complete !== lastComplete) {
         lastComplete = complete;
         hero.classList.toggle('is-complete', complete);
@@ -246,72 +264,274 @@
       }
     }
 
-    function tick(now) {
-      var dt = lastTime ? Math.min(64, now - lastTime) : 16.67;
-      lastTime = now;
-
-      var diff = target - current;
-      if (Math.abs(diff) < 0.0004) {
-        current = target;
-      } else {
-        var factor = 1 - Math.pow(0.86, dt / 16.67);
-        current += diff * factor;
-      }
-
-      render(current);
-
-      if (current === target) {
-        running = false;
-        rafId = null;
-        lastTime = 0;
-      } else {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    }
-
-    function start() {
-      target = readProgress();
-      if (!running) {
-        running = true;
-        lastTime = 0;
-        rafId = window.requestAnimationFrame(tick);
-      }
-    }
-
-    function snap() {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      running = false;
+    function pause() {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = null;
       lastTime = 0;
-      target = readProgress();
-      current = target;
-      render(current);
     }
 
-    // Первый кадр — без анимации, сразу в нужном положении прокрутки
-    snap();
+    function frame(now) {
+      rafId = null;
+      if (!live || finished) return;
+      if (!lastTime) lastTime = now;
+      var dt = Math.min(64, Math.max(0, now - lastTime));
+      lastTime = now;
+      elapsed += dt;
+      progress = clamp01(elapsed / DURATION);
+      render(progress);
+      if (progress >= 1) {
+        finished = true;
+        pause();
+        return;
+      }
+      rafId = window.requestAnimationFrame(frame);
+    }
 
-    window.addEventListener('scroll', start, { passive: true });
-    window.addEventListener('resize', snap);
-    window.addEventListener('load', snap);
-    window.addEventListener('pageshow', snap);
+    function startLoop() {
+      if (rafId !== null || finished || !live) return;
+      lastTime = 0;
+      rafId = window.requestAnimationFrame(frame);
+    }
+
+    // Движение идёт только пока герой на экране и вкладка открыта
+    function refreshLive() {
+      var onScreen = visible && !document.hidden;
+      hero.classList.toggle('is-live', onScreen);
+      live = onScreen && !finished;
+      if (live) startLoop();
+      else pause();
+    }
+
+    // Первый кадр — пустой стакан и 0 минут, затем запуск, когда герой виден
+    render(0);
+
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        visible = !!(entries[0] && entries[0].isIntersecting);
+        refreshLive();
+      }, { threshold: 0.15 });
+      io.observe(hero);
+    } else {
+      visible = true;
+      refreshLive();
+    }
+
+    document.addEventListener('visibilitychange', refreshLive);
 
     // Если пользователь включил reduced motion уже после загрузки —
-    // просто фиксируем полное состояние и отключаем дальнейшие обновления.
+    // останавливаем таймер и показываем готовый стакан без движения.
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
       var onChange = function (event) {
-        if (event.matches) {
-          window.removeEventListener('scroll', start);
-          if (rafId !== null) window.cancelAnimationFrame(rafId);
-          running = false;
-          hero.classList.add('is-complete');
-        }
+        if (!event.matches) return;
+        if (io) io.disconnect();
+        document.removeEventListener('visibilitychange', refreshLive);
+        finished = true;
+        live = false;
+        pause();
+        progress = 1;
+        elapsed = DURATION;
+        render(1);
+        hero.classList.add('is-complete');
+        hero.removeAttribute('data-pouring');
       };
       if (mq.addEventListener) mq.addEventListener('change', onChange);
       else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Раф «Медовый час»: ложка мешает по кругу, спираль и крошка кружатся
+     вместе с ней. Анимация идёт только пока блок виден на экране;
+     при наведении мышью или касании ложка мешает быстрее.
+     ------------------------------------------------------------------------ */
+  function initRaf() {
+    var art = document.querySelector('.hit__art');
+    if (!art) return;
+
+    // Без motion-режима (reduced motion) остаётся статичная иллюстрация
+    if (!root.classList.contains('motion') || reduceMotion) return;
+
+    var svg = art.querySelector('.raf');
+    if (!svg) return;
+
+    var spoon = svg.querySelector('[data-raf-spoon]');
+    var swirl = svg.querySelector('[data-raf-swirl]');
+    var bitEls = Array.prototype.slice.call(svg.querySelectorAll('[data-raf-bit]'));
+    if (!spoon || !swirl) return;
+
+    var CX = 240;
+    var CY = 266;
+    var KY = 52 / 148;           // сплюснутость поверхности по вертикали
+    var SPOON_RX = 74;
+    var SPOON_RY = SPOON_RX * KY;
+    var SPOON_TILT = -0.17;      // ручка чуть приподнята над кромкой
+    var THETA0 = -0.65;          // стартовое положение ложки (справа сверху)
+    var SWIRL0 = 18;             // стартовый поворот спирали, градусы
+    var BASE_SPEED = 1.5;        // рад/с — спокойное помешивание
+    var BOOST_SPEED = 3.9;       // рад/с — при наведении или касании
+    var DEG = 180 / Math.PI;
+
+    var bits = [];
+    for (var i = 0; i < bitEls.length; i++) {
+      var el = bitEls[i];
+      bits.push({
+        el: el,
+        rx: parseFloat(el.getAttribute('data-rx')) || 60,
+        phase: parseFloat(el.getAttribute('data-phase')) || 0,
+        rate: parseFloat(el.getAttribute('data-rate')) || 1,
+        rot: parseFloat(el.getAttribute('data-rot')) || 0,
+        scale: parseFloat(el.getAttribute('data-scale')) || 1,
+        spin: parseFloat(el.getAttribute('data-spin')) || 0,
+        kind: el.getAttribute('data-kind') || 'crumb'
+      });
+    }
+
+    var theta = THETA0;
+    var velocity = BASE_SPEED;
+    var hovering = false;
+    var pressing = false;
+    var visible = false;
+    var reducedNow = false;
+    var rafId = null;
+    var lastTime = 0;
+    var io = null;
+
+    function render() {
+      // Ложка: чаша идёт по эллипсу внутри чашки, ручка смотрит наружу
+      var cos = Math.cos(theta);
+      var sin = Math.sin(theta);
+      var sx = CX + SPOON_RX * cos;
+      var sy = CY + SPOON_RY * sin;
+      var rot = Math.atan2(SPOON_RY * sin, SPOON_RX * cos) + SPOON_TILT;
+      spoon.setAttribute('transform',
+        'translate(' + sx.toFixed(2) + ' ' + sy.toFixed(2) + ') rotate(' + (rot * DEG).toFixed(2) + ')');
+
+      // Спираль на поверхности кружится вместе с ложкой
+      swirl.setAttribute('transform', 'rotate(' + (SWIRL0 + (theta - THETA0) * DEG).toFixed(2) + ')');
+
+      // Крошка и корица кружатся вслед за ложкой по своим орбитам
+      for (var j = 0; j < bits.length; j++) {
+        var b = bits[j];
+        var a = b.phase + (theta - THETA0) * b.rate;
+        var x = CX + b.rx * Math.cos(a);
+        var y = CY + b.rx * KY * Math.sin(a);
+        if (b.kind === 'speck') {
+          b.el.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
+        } else {
+          var r = b.rot + (theta - THETA0) * b.spin;
+          b.el.setAttribute('transform',
+            'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') rotate(' + r.toFixed(2) + ') scale(' + b.scale + ')');
+        }
+      }
+    }
+
+    function isLive() {
+      return visible && !document.hidden && !reducedNow;
+    }
+
+    function stop() {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = null;
+      lastTime = 0;
+    }
+
+    function start() {
+      if (rafId !== null || !isLive()) return;
+      lastTime = 0;
+      rafId = window.requestAnimationFrame(frame);
+    }
+
+    function frame(now) {
+      rafId = null;
+      if (!isLive()) return;
+      if (!lastTime) lastTime = now;
+      var dt = Math.min(64, Math.max(0, now - lastTime));
+      lastTime = now;
+
+      // Плавный разгон и торможение, без рывков
+      var target = (hovering || pressing) ? BOOST_SPEED : BASE_SPEED;
+      var k = 1 - Math.exp(-dt / 180);
+      velocity += (target - velocity) * k;
+      theta += velocity * (dt / 1000);
+      render();
+      rafId = window.requestAnimationFrame(frame);
+    }
+
+    function refreshLive() {
+      var on = isLive();
+      art.classList.toggle('is-live', on);
+      if (on) {
+        start();
+      } else {
+        stop();
+        velocity = BASE_SPEED;
+      }
+    }
+
+    // Наведение мышью или пера ускоряет помешивание
+    art.addEventListener('pointerenter', function (event) {
+      if (event.pointerType === 'touch') return;
+      hovering = true;
+    });
+
+    art.addEventListener('pointerleave', function () {
+      hovering = false;
+      pressing = false;
+    });
+
+    // Касание (и нажатие мышью) тоже ускоряет, пока палец на кружке
+    art.addEventListener('pointerdown', function () {
+      pressing = true;
+    });
+
+    art.addEventListener('pointerup', function () {
+      pressing = false;
+    });
+
+    art.addEventListener('pointercancel', function () {
+      pressing = false;
+    });
+
+    window.addEventListener('blur', function () {
+      hovering = false;
+      pressing = false;
+    });
+
+    render();
+
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        visible = !!(entries[0] && entries[0].isIntersecting);
+        refreshLive();
+      }, { threshold: 0.12 });
+      io.observe(art);
+    } else {
+      visible = true;
+      refreshLive();
+    }
+
+    document.addEventListener('visibilitychange', refreshLive);
+
+    // Если «уменьшить движение» включили уже после загрузки —
+    // останавливаем ложку и возвращаем статичную иллюстрацию.
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var onReduce = function (event) {
+        if (!event.matches) return;
+        reducedNow = true;
+        hovering = false;
+        pressing = false;
+        if (io) io.disconnect();
+        document.removeEventListener('visibilitychange', refreshLive);
+        stop();
+        theta = THETA0;
+        velocity = BASE_SPEED;
+        render();
+        art.classList.remove('is-live');
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onReduce);
+      else if (mq.addListener) mq.addListener(onReduce);
     }
   }
 
@@ -1062,6 +1282,7 @@
   function init() {
     initMobileMenu();
     initHero();
+    initRaf();
     initScrollUI();
     initReveal();
     initMenuTabs();

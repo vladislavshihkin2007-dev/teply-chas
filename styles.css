@@ -8546,3 +8546,321 @@ html.js .day-tabs {
     padding: 0 11px;
   }
 }
+
+/* ==========================================================================
+   ЖИВЫЕ АНИМАЦИИ КОФЕ · ПЕРВЫЙ ЭКРАН
+   Стакан наполняется сам за 6 секунд, пока герой виден на экране.
+   ========================================================================== */
+
+/* Герой снова занимает один экран: прокрутка больше не управляет заливкой */
+.js.motion .hero {
+  height: auto;
+}
+
+.js.motion .hero__sticky {
+  position: relative;
+  top: auto;
+}
+
+/* Все движения внутри героя замирают, когда блок вне экрана */
+.js.motion .hero:not(.is-live) *,
+.js.motion .hero:not(.is-live) *::before,
+.js.motion .hero:not(.is-live) *::after {
+  animation-play-state: paused !important;
+}
+
+/* «Собираем час» ↔ «Час готов» на одном месте */
+.pour__label-wrap {
+  position: relative;
+  display: inline-grid;
+  justify-items: start;
+}
+
+.pour__label,
+.pour__done {
+  grid-area: 1 / 1;
+}
+
+.pour__label {
+  opacity: 0;
+}
+
+.pour__done {
+  color: var(--tc-dark-accent);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 1;
+}
+
+.js.motion .pour__label {
+  opacity: 1;
+  transition: opacity 0.4s var(--ease-soft);
+}
+
+.js.motion .pour__done {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.5s var(--ease-soft) 0.08s, transform 0.55s var(--ease-out) 0.08s;
+}
+
+.js.motion .hero.is-complete .pour__label {
+  opacity: 0;
+}
+
+.js.motion .hero.is-complete .pour__done {
+  opacity: 1;
+  transform: none;
+}
+
+/* Струя: тонкая лента вытекает сверху и прячется за наполненными слоями */
+.stream {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.stream__body {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.hero[data-pouring="espresso"] .stream--espresso,
+.hero[data-pouring="milk"] .stream--milk,
+.hero[data-pouring="foam"] .stream--foam {
+  opacity: 1;
+}
+
+.hero[data-pouring="espresso"] .stream--espresso .stream__body,
+.hero[data-pouring="milk"] .stream--milk .stream__body,
+.hero[data-pouring="foam"] .stream--foam .stream__body {
+  animation: streamFall 0.5s var(--ease-out) both;
+}
+
+.js.motion .stream {
+  animation: streamWobble 1.15s ease-in-out infinite alternate;
+}
+
+.js.motion .stream--milk {
+  animation-duration: 1.4s;
+  animation-delay: -0.35s;
+}
+
+.js.motion .stream--foam {
+  animation-duration: 1s;
+  animation-delay: -0.6s;
+}
+
+@keyframes streamFall {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes streamWobble {
+  from { transform: translateX(-1.4px); }
+  to { transform: translateX(1.8px); }
+}
+
+/* Плавное покачивание жидкости и пенки */
+.layer-wave {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.js.motion .pour-layer .layer-wave {
+  animation: liquidSway 4.8s ease-in-out infinite alternate;
+}
+
+.js.motion .pour-layer--milk .layer-wave {
+  animation-duration: 5.7s;
+  animation-delay: -1.7s;
+}
+
+.js.motion .pour-layer--foam .layer-wave {
+  animation-name: foamSway;
+  animation-duration: 4.3s;
+  animation-delay: -0.9s;
+}
+
+@keyframes liquidSway {
+  from { transform: translateX(-2.4px) skewX(1.15deg); }
+  to { transform: translateX(2.4px) skewX(-1.15deg); }
+}
+
+@keyframes foamSway {
+  from { transform: translateX(-1.8px) skewX(0.9deg); }
+  to { transform: translateX(1.8px) skewX(-0.9deg) scaleY(1.015); }
+}
+
+/* Смешивание на границах слоёв */
+.blend {
+  opacity: 1;
+}
+
+.js.motion .blend {
+  opacity: 0;
+  animation: mixSway 6.8s ease-in-out infinite alternate;
+}
+
+.js.motion .blend--milk-foam {
+  animation-duration: 5.6s;
+  animation-delay: -2.2s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes mixSway {
+  from { transform: translateX(-6px); }
+  to { transform: translateX(6px); }
+}
+
+/* Пузырьки пенки: появляются, растут и лопаются */
+.pour-layer--foam .bubble {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.js.motion .pour-layer--foam .bubble {
+  animation: bubblePop 3.8s ease-in-out infinite;
+}
+
+.js.motion .pour-layer--foam .bubble:nth-child(2) { animation-duration: 4.4s; animation-delay: -1.5s; }
+.js.motion .pour-layer--foam .bubble:nth-child(3) { animation-duration: 3.6s; animation-delay: -2.4s; }
+.js.motion .pour-layer--foam .bubble:nth-child(4) { animation-duration: 4.8s; animation-delay: -0.8s; }
+.js.motion .pour-layer--foam .bubble:nth-child(5) { animation-duration: 4.1s; animation-delay: -3.1s; }
+.js.motion .pour-layer--foam .bubble:nth-child(6) { animation-duration: 4.6s; animation-delay: -2s; }
+.js.motion .pour-layer--foam .bubble:nth-child(7) { animation-duration: 3.7s; animation-delay: -0.4s; }
+.js.motion .pour-layer--foam .bubble:nth-child(8) { animation-duration: 4.9s; animation-delay: -3.5s; }
+.js.motion .pour-layer--foam .bubble:nth-child(9) { animation-duration: 4s; animation-delay: -2.7s; }
+
+@keyframes bubblePop {
+  0% { transform: scale(0.3); opacity: 0; }
+  12% { transform: scale(1.05); opacity: 0.95; }
+  70% { transform: scale(1); opacity: 0.9; }
+  84% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(0.3); opacity: 0; }
+}
+
+/* Пар: три струйки поднимаются волнами, изгибаются и тают */
+.js.motion .steam__wisp {
+  animation: steamRise 6.2s var(--ease-soft) infinite;
+}
+
+.js.motion .steam__wisp--2 {
+  animation-duration: 7.5s;
+  animation-delay: -2.4s;
+}
+
+.js.motion .steam__wisp--3 {
+  animation-duration: 6.9s;
+  animation-delay: -4.6s;
+}
+
+@keyframes steamRise {
+  0% { transform: translate(0, 10px) scale(0.94, 0.9) skewX(-2.5deg); opacity: 0.1; }
+  22% { transform: translate(-3px, 0) scale(1, 1) skewX(2.2deg); opacity: 0.95; }
+  50% { transform: translate(3px, -9px) scale(1.03, 1.06) skewX(-2deg); opacity: 0.72; }
+  78% { transform: translate(-2px, -17px) scale(1.06, 1.1) skewX(2.4deg); opacity: 0.38; }
+  100% { transform: translate(1px, -24px) scale(1.08, 1.13) skewX(-1.5deg); opacity: 0; }
+}
+
+/* ==========================================================================
+   ЖИВЫЕ АНИМАЦИИ КОФЕ · РАФ «МЕДОВЫЙ ЧАС»
+   Ложка мешает по кругу, спираль и крошка кружатся вместе с ней,
+   мёд льётся тонкой нитью, над кружкой поднимается пар.
+   ========================================================================== */
+
+/* На телефоне и планшете кружка идёт под текстом (в разметке она после него) */
+@media (max-width: 980px) {
+  .hit__art {
+    order: 0;
+  }
+}
+
+/* Всё движение в кружке замирает, когда блок вне экрана */
+.js.motion .hit__art:not(.is-live) *,
+.js.motion .hit__art:not(.is-live) *::before,
+.js.motion .hit__art:not(.is-live) *::after {
+  animation-play-state: paused !important;
+}
+
+/* Пар над кружкой: три струйки поднимаются мягкими волнами и тают */
+.raf-steam__wisp {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.js.motion .raf-steam__wisp {
+  animation: rafSteamRise 6.6s var(--ease-soft) infinite;
+}
+
+.js.motion .raf-steam__wisp--1 {
+  animation-duration: 6.9s;
+  animation-delay: -0.9s;
+}
+
+.js.motion .raf-steam__wisp--2 {
+  animation-duration: 5.8s;
+  animation-delay: -2.7s;
+}
+
+.js.motion .raf-steam__wisp--3 {
+  animation-duration: 7.4s;
+  animation-delay: -4.4s;
+}
+
+@keyframes rafSteamRise {
+  0% { transform: translate(0, 8px) scale(0.94, 0.9) skewX(-2.5deg); opacity: 0.12; }
+  22% { transform: translate(-3px, -2px) scale(1, 1) skewX(2.3deg); opacity: 0.95; }
+  50% { transform: translate(3px, -11px) scale(1.03, 1.06) skewX(-2.1deg); opacity: 0.74; }
+  78% { transform: translate(-2px, -20px) scale(1.06, 1.1) skewX(2.5deg); opacity: 0.4; }
+  100% { transform: translate(1px, -28px) scale(1.08, 1.13) skewX(-1.6deg); opacity: 0; }
+}
+
+/* Мёд: по нити бежит светлая струйка */
+.raf-honey__flow {
+  stroke-dasharray: 0.22 0.9;
+  stroke-dashoffset: 0.22;
+}
+
+.js.motion .raf-honey__flow {
+  animation: rafHoneyFlow 2.8s linear infinite;
+}
+
+@keyframes rafHoneyFlow {
+  from { stroke-dashoffset: 0.22; }
+  to { stroke-dashoffset: -0.9; }
+}
+
+/* Круги на мёде: расходятся от места, куда падает нить */
+.raf-ripple {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.js.motion .raf-ripple {
+  animation: rafRipple 3.4s ease-out infinite;
+}
+
+.js.motion .raf-ripple--2 {
+  animation-duration: 3.9s;
+  animation-delay: 1.7s;
+}
+
+@keyframes rafRipple {
+  0% { transform: scale(0.45); opacity: 0; }
+  18% { opacity: 0.75; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+/* При включённом «уменьшить движение» — только статичная иллюстрация */
+@media (prefers-reduced-motion: reduce) {
+  .js.motion .hit__art .raf-steam__wisp,
+  .js.motion .hit__art .raf-honey__flow,
+  .js.motion .hit__art .raf-ripple {
+    animation: none !important;
+  }
+}
