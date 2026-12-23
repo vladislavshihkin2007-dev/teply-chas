@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тёплый час — превью первого экрана</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: 'Unbounded'; font-weight: 400 800; font-display: swap; src: url('../assets/fonts/unbounded-cyrillic.woff2') format('woff2'); }
+    @font-face { font-family: 'Onest'; font-weight: 400 700; font-display: swap; src: url('../assets/fonts/onest-cyrillic.woff2') format('woff2'); }
+    :root { --choco: #2A1A14; --deep: #190D09; --milk: #F4EBDD; --orange: #FF6B2C; --caramel: #C98A4B; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--deep); color: var(--milk); font-family: 'Onest', system-ui, sans-serif; line-height: 1.55; }
+    .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; padding: 48px 0 80px; }
+    h1 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 14px; }
+    h1 em { font-style: normal; color: var(--orange); }
+    h2 { font-family: 'Unbounded', sans-serif; font-weight: 500; font-size: clamp(20px, 2.3vw, 28px); line-height: 1.15; letter-spacing: -0.02em; margin: 56px 0 6px; }
+    .lead { max-width: 46rem; margin: 0 0 8px; color: rgba(244,235,221,.78); }
+    .note { max-width: 52rem; margin: 0; color: rgba(244,235,221,.62); font-size: 14px; }
+    .note a { color: var(--orange); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; margin-top: 18px; }
+    .grid--two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+    figure { margin: 0; background: var(--choco); border: 1px solid rgba(244,235,221,.1); border-radius: 16px; overflow: hidden; }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { padding: 12px 16px 14px; font-size: 13.5px; color: rgba(244,235,221,.72); }
+    figcaption b { display: block; margin-bottom: 2px; color: var(--milk); font-weight: 600; }
+    .phone { max-width: 420px; margin-inline: auto; }
+    .phone img { width: 100%; }
+    .tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid rgba(255,107,44,.5); border-radius: 999px; color: var(--orange); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 18px; }
+    .tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+    .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .row figure { background: var(--choco); }
+    .row img { max-height: 520px; object-fit: contain; object-position: top; background: #120906; }
+    @media (max-width: 720px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="tag">Тёплый час · превью</span>
+    <h1>Первый экран: <em>стакан, который наполняется</em> при прокрутке</h1>
+    <p class="lead">Шапка и hero собраны в отдельной папке <code>teply-chas</code>. Стакан и часовая шкала нарисованы кодом (SVG), без картинок и библиотек. Прокрутка вниз наливает эспрессо → молоко → пенку → пар, прокрутка вверх опустошает стакан. Справа от стакана (на телефоне — под ним) появляется подпись текущего слоя.</p>
+    <p class="note">Живая версия: <a href="../index.html">главная страница сайта</a>. Это ранний превью-кадр первого экрана; полная страница со всеми блоками — по ссылке выше.</p>
+
+    <h2>Десктоп · 1440 × 900</h2>
+    <p class="note">Прокрутка внутри первого экрана: герой «прилипает» на 330vh и проходит шесть состояний. Ниже — ключевые кадры.</p>
+    <div class="grid">
+      <figure><img src="desktop-empty.png" alt="Пустой стакан на старте"><figcaption><b>Старт · 0 минут</b>Прозрачный стакан, шкала и подписи приглушены. Подсказка внизу: «Листайте вниз — нальём кофе».</figcaption></figure>
+      <figure><img src="desktop-espresso.png" alt="Наливается эспрессо"><figcaption><b>01 · Эспрессо</b>Тёмный слой поднимается от дна, в списке загорается первый пункт.</figcaption></figure>
+      <figure><img src="desktop-milk.png" alt="Эспрессо и молоко"><figcaption><b>02 · Молоко</b>Тёплый светлый слой ложится поверх эспрессо.</figcaption></figure>
+      <figure><img src="desktop-foam.png" alt="Эспрессо, молоко и пенка"><figcaption><b>03 · Пенка</b>Шапка с пузырьками, оранжевая дуга часов подходит к финалу.</figcaption></figure>
+      <figure><img src="desktop-steam.png" alt="Поднимается пар"><figcaption><b>04 · Пар</b>Три струйки пара проявляются последними.</figcaption></figure>
+      <figure><img src="desktop-full.png" alt="Полный стакан, 60 минут"><figcaption><b>Финал · 60 минут</b>«Готово — можно пить». Дуга часов замкнута, стакан полон.</figcaption></figure>
+    </div>
+
+    <h2>Телефон · 390 × 844 и 360 px</h2>
+    <p class="note">На узких экранах текст сверху, стакан снизу; показывается только подпись текущего слоя, прогресс дублируется четырьмя полосками. Горизонтальной прокрутки нет на 390, 360 и 320 px.</p>
+    <div class="row">
+      <figure class="phone"><img src="mobile-empty.png" alt="Телефон 390px, пустой стакан"><figcaption><b>390 px · старт</b>Пустой стакан и «Четыре слоя — и станет тепло».</figcaption></figure>
+      <figure class="phone"><img src="mobile-milk.png" alt="Телефон 390px, молоко"><figcaption><b>390 px · молоко</b>07 · «Тёплое и мягкое. Чтобы стало спокойнее».</figcaption></figure>
+      <figure class="phone"><img src="mobile-full.png" alt="Телефон 390px, полный стакан"><figcaption><b>390 px · финал</b>Пар, 60 минут, «Готово — можно пить».</figcaption></figure>
+      <figure class="phone"><img src="mobile-menu.png" alt="Мобильное меню"><figcaption><b>Мобильное меню</b>Полноэкранное, с номерами разделов и кнопкой брони. Закрывается по Esc, клику по ссылке и повторному нажатию.</figcaption></figure>
+      <figure class="phone"><img src="mobile-360-empty.png" alt="Телефон 360px, старт"><figcaption><b>360 × 800 · старт</b>Контрольный узкий экран: всё помещается, ничего не обрезано.</figcaption></figure>
+      <figure class="phone"><img src="mobile-360-full.png" alt="Телефон 360px, полный стакан"><figcaption><b>360 × 800 · финал</b>Стакан 320 × 242 px, подписи не перекрывают текст.</figcaption></figure>
+      <figure class="phone"><img src="mobile-360x640-full.png" alt="Телефон 360x640, полный стакан"><figcaption><b>360 × 640 · короткий экран</b>Компоновка ужимается: копия компактнее, стакан ниже, но остаётся видимым.</figcaption></figure>
+      <figure class="phone"><img src="mobile-320-full.png" alt="Телефон 320px, полный стакан"><figcaption><b>320 × 568 · крайний случай</b>Стакан совсем небольшой, но слои и подписи на месте, переполнения нет.</figcaption></figure>
+    </div>
+
+    <h2>Планшет и ноутбук</h2>
+    <div class="grid grid--two">
+      <figure><img src="tablet-milk.png" alt="Планшет 768px"><figcaption><b>768 × 1024</b>Одна колонка: заголовок, копия, крупный стакан, подписи под ним.</figcaption></figure>
+      <figure><img src="laptop-full.png" alt="Ноутбук 1366x768"><figcaption><b>1366 × 768</b>Двухколоночная раскладка ужимается по высоте, стакан остаётся в кадре целиком.</figcaption></figure>
+    </div>
+
+    <h2>Доступность и запасные режимы</h2>
+    <p class="note">При <code>prefers-reduced-motion: reduce</code> и без JavaScript герой статичен: сразу показан полный стакан со всеми четырьмя подписями, без анимаций, пар не колышется, прокрутка обычная.</p>
+    <div class="grid grid--two">
+      <figure><img src="reduced-desktop.png" alt="Reduce motion, десктоп"><figcaption><b>prefers-reduced-motion · десктоп</b>Полный стакан, все четыре слоя с описаниями, подсказка скрыта.</figcaption></figure>
+      <figure class="phone" style="max-width:420px"><img src="reduced-mobile.png" alt="Reduce motion, телефон"><figcaption><b>prefers-reduced-motion · телефон</b>Статичный полный стакан, меню доступно.</figcaption></figure>
+      <figure><img src="nojs-desktop.png" alt="Без JavaScript, десктоп"><figcaption><b>Без JavaScript</b>Тот же полный статичный экран; контент и меню разделов читаются.</figcaption></figure>
+      <figure><img src="focus-desktop.png" alt="Фокус с клавиатуры"><figcaption><b>Клавиатура</b>Видимая оранжевая обводка у ссылок и кнопок, skip-link «Перейти к содержанию» первым в порядке табуляции.</figcaption></figure>
+    </div>
+  </div>
+</body>
+</html>

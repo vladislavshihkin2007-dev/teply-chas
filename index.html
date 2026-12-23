@@ -1,0 +1,2103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2A1A14">
+  <meta name="description" content="«Тёплый час» — вымышленная кофейня, куда заходят согреться и выдохнуть на час. Концепт сайта для портфолио: меню, конструктор напитка и бронь в демо-режиме.">
+  <title>Тёплый час — кофейня, где можно согреться и выдохнуть</title>
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        root.classList.add('motion');
+      }
+    })();
+  </script>
+
+  <link rel="preload" href="assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <!-- Шапка и мобильное меню вне hero, чтобы fixed-элементы не обрезались sticky-контейнером -->
+    <header class="site-header" id="site-header">
+      <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__bar" data-scroll-progress></span></div>
+      <div class="container site-header__inner">
+        <a class="logo" href="#top" aria-label="Тёплый час — в начало страницы">
+          <svg class="logo__mark" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="18" fill="#FF6B2C"/>
+            <path d="M10.6 17.2h11.8v4.3a5.2 5.2 0 0 1-5.2 5.2h-1.4a5.2 5.2 0 0 1-5.2-5.2v-4.3Z" fill="#2A1A14"/>
+            <path d="M22.4 18.6h1.3a2.7 2.7 0 0 1 0 5.4h-1.3" fill="none" stroke="#2A1A14" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M14 14.8c-1-1.2.9-1.9 0-3.4M18.2 14.8c-1-1.2.9-1.9 0-3.4" fill="none" stroke="#2A1A14" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="logo__text">тёплый час</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Основные разделы">
+          <a href="#about">О кофейне</a>
+          <a href="#menu">Меню</a>
+          <a href="#builder">Конструктор</a>
+          <a href="#beans">Зёрна</a>
+          <a href="#atmosphere">Атмосфера</a>
+        </nav>
+
+        <button class="to-top" type="button" data-to-top aria-label="Наверх">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13.5v-11M3.8 6.7 8 2.5l4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <a class="btn btn--primary btn--small site-header__cta" href="#booking">
+          Забронировать
+          <svg class="icon icon--arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11m-4.2-4.2L13.5 8l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Открыть меню">
+          <span class="menu-toggle__label">Меню</span>
+          <span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <nav class="mobile-menu__nav" aria-label="Мобильная навигация">
+        <a href="#about"><span>01</span>О кофейне</a>
+        <a href="#hit"><span>02</span>Хит недели</a>
+        <a href="#menu"><span>03</span>Меню</a>
+        <a href="#builder"><span>04</span>Конструктор</a>
+        <a href="#beans"><span>05</span>Наши зёрна</a>
+        <a href="#day"><span>06</span>Один день</a>
+        <a href="#quiz"><span>07</span>Подбери напиток</a>
+        <a href="#atmosphere"><span>08</span>Атмосфера</a>
+        <a href="#booking"><span>09</span>Бронь</a>
+      </nav>
+      <div class="mobile-menu__footer">
+        <p>Пока это концепт для портфолио. Но чайник уже поставили.</p>
+        <a class="btn btn--primary" href="#booking">
+          Забронировать столик
+          <svg class="icon icon--arrow" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11m-4.2-4.2L13.5 8l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+
+  <main id="main">
+    <!-- ============================================================
+         Первый экран: шапка + hero со стаканом, который наполняется
+         при прокрутке. Никаких библиотек: sticky + rAF.
+         ============================================================ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__sticky">
+
+        <div class="hero__bg" aria-hidden="true">
+          <span class="hero__glow"></span>
+        </div>
+
+        <div class="container hero__layout">
+          <div class="hero__copy">
+            <p class="hero__eyebrow">
+              <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+              Кофейня, где можно не спешить
+            </p>
+
+            <h1 class="hero__title" id="hero-title">
+              <span class="hero__line"><span>Заходите</span></span>
+              <span class="hero__line"><span>на час.</span></span>
+              <span class="hero__line hero__line--accent"><span>Согреем.</span></span>
+            </h1>
+
+            <p class="hero__lead">«Тёплый час» — маленькая кофейня, куда заходят согреться и выдохнуть на час, пока за окном всё куда-то спешит.</p>
+
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#booking">
+                Забронировать столик
+                <svg class="icon icon--arrow" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11m-4.2-4.2L13.5 8l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <a class="text-link" href="#menu">
+                Смотреть меню
+                <svg class="icon icon--down" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v11m-4.2-4.2L8 13.5l4.2-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero__stage">
+            <div class="glass-wrap">
+              <svg class="glass" viewBox="0 0 520 720" role="img" aria-labelledby="glassTitle glassDesc">
+                <title id="glassTitle">Стакан, который наполняется</title>
+                <desc id="glassDesc">Прозрачный стакан на фоне часовой шкалы. При прокрутке он наполняется эспрессо, молоком и пенкой, а сверху поднимается пар.</desc>
+
+                <defs>
+                  <radialGradient id="discGrad" cx="50%" cy="42%" r="62%">
+                    <stop offset="0" stop-color="#FF9256"/>
+                    <stop offset=".52" stop-color="#FF6B2C"/>
+                    <stop offset="1" stop-color="#C64A16"/>
+                  </radialGradient>
+
+                  <linearGradient id="glassBodyGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#F4EBDD" stop-opacity=".14"/>
+                    <stop offset=".18" stop-color="#F4EBDD" stop-opacity=".035"/>
+                    <stop offset=".7" stop-color="#F4EBDD" stop-opacity=".02"/>
+                    <stop offset=".9" stop-color="#F4EBDD" stop-opacity=".12"/>
+                    <stop offset="1" stop-color="#F4EBDD" stop-opacity=".05"/>
+                  </linearGradient>
+
+                  <linearGradient id="espressoGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#8A4522"/>
+                    <stop offset=".35" stop-color="#572915"/>
+                    <stop offset="1" stop-color="#2B130B"/>
+                  </linearGradient>
+
+                  <linearGradient id="milkGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FBF3E6"/>
+                    <stop offset=".5" stop-color="#ECD6B8"/>
+                    <stop offset="1" stop-color="#D7B288"/>
+                  </linearGradient>
+
+                  <linearGradient id="foamGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FFFAF1"/>
+                    <stop offset="1" stop-color="#F0DAB9"/>
+                  </linearGradient>
+
+                  <linearGradient id="liquidShade" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#1A0D08" stop-opacity=".38"/>
+                    <stop offset=".2" stop-color="#1A0D08" stop-opacity="0"/>
+                    <stop offset=".7" stop-color="#FFFFFF" stop-opacity="0"/>
+                    <stop offset=".92" stop-color="#1A0D08" stop-opacity=".16"/>
+                    <stop offset="1" stop-color="#FFFFFF" stop-opacity=".08"/>
+                  </linearGradient>
+
+                  <linearGradient id="steamGrad" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0" stop-color="#F4EBDD" stop-opacity=".9"/>
+                    <stop offset=".5" stop-color="#F4EBDD" stop-opacity=".46"/>
+                    <stop offset="1" stop-color="#F4EBDD" stop-opacity="0"/>
+                  </linearGradient>
+
+                  <linearGradient id="highlightGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FFF9F0" stop-opacity="0"/>
+                    <stop offset=".16" stop-color="#FFF9F0" stop-opacity=".58"/>
+                    <stop offset=".62" stop-color="#FFF9F0" stop-opacity=".34"/>
+                    <stop offset="1" stop-color="#FFF9F0" stop-opacity="0"/>
+                  </linearGradient>
+
+                  <filter id="blurSteam" x="-50%" y="-20%" width="200%" height="140%">
+                    <feGaussianBlur stdDeviation="3.2"/>
+                  </filter>
+                  <filter id="blurSoft" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="8"/>
+                  </filter>
+                  <filter id="blurGlass" x="-30%" y="-10%" width="160%" height="120%">
+                    <feGaussianBlur stdDeviation="1.4"/>
+                  </filter>
+                  <filter id="blurDot" x="-200%" y="-200%" width="500%" height="500%">
+                    <feGaussianBlur stdDeviation="5"/>
+                  </filter>
+
+                  <clipPath id="glassInner">
+                    <path d="M102 152 L128 608 Q132 637 164 637 L356 637 Q388 637 392 608 L418 152 Z"/>
+                  </clipPath>
+                </defs>
+
+                <!-- Часовая шкала: 60 минут вокруг стакана -->
+                <g class="clock" aria-hidden="true">
+                  <circle class="clock__disc" cx="260" cy="400" r="208" fill="url(#discGrad)"/>
+                  <circle cx="260" cy="400" r="242" fill="none" stroke="#F4EBDD" stroke-opacity=".26" stroke-width="1.5" stroke-dasharray="1.8 23.54"/>
+                  <circle cx="260" cy="400" r="235" fill="none" stroke="#F4EBDD" stroke-opacity=".46" stroke-width="2.2" stroke-dasharray="2.2 120.82"/>
+                  <circle cx="260" cy="400" r="218" fill="none" stroke="#F4EBDD" stroke-opacity=".14" stroke-width="1.5"/>
+                  <circle class="clock__arc" cx="260" cy="400" r="218" fill="none" stroke="#FF6B2C" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="1369.73" stroke-dashoffset="0" transform="rotate(-90 260 400)"/>
+                  <circle class="clock__dot-glow" cx="260" cy="182" r="12" fill="#FF6B2C" opacity=".45" filter="url(#blurDot)"/>
+                  <circle class="clock__dot" cx="260" cy="182" r="5" fill="#FFF3E4"/>
+                </g>
+
+                <!-- Тень под стаканом -->
+                <ellipse cx="260" cy="668" rx="132" ry="18" fill="#0C0604" opacity=".6" filter="url(#blurSoft)" aria-hidden="true"/>
+
+                <!-- Стекло: задняя стенка -->
+                <path d="M96 152 L125 610 Q128 650 166 650 L354 650 Q392 650 395 610 L424 152 Z" fill="url(#glassBodyGrad)" stroke="#F4EBDD" stroke-opacity=".72" stroke-width="2.2" stroke-linejoin="round"/>
+
+                <!-- Слои напитка: каждый растёт вверх от своей линии поверхности -->
+                <g clip-path="url(#glassInner)">
+                  <g class="pour-layer pour-layer--espresso" style="transform-origin: 260px 650px">
+                    <rect x="70" y="468" width="380" height="190" fill="url(#espressoGrad)"/>
+                    <ellipse cx="260" cy="468" rx="140" ry="16.5" fill="#A45A2E"/>
+                    <ellipse cx="260" cy="468" rx="140" ry="16.5" fill="none" stroke="#F0B171" stroke-opacity=".5" stroke-width="1.5"/>
+                    <path d="M142 484 Q260 501 378 484" fill="none" stroke="#FFD3A4" stroke-opacity=".22" stroke-width="2"/>
+                  </g>
+
+                  <g class="pour-layer pour-layer--milk" style="transform-origin: 260px 482px">
+                    <rect x="70" y="338" width="380" height="144" fill="url(#milkGrad)"/>
+                    <ellipse cx="260" cy="340" rx="146" ry="17.5" fill="#FCF6EB"/>
+                    <ellipse cx="260" cy="340" rx="146" ry="17.5" fill="none" stroke="#FFFDF8" stroke-opacity=".8" stroke-width="1.5"/>
+                    <path d="M150 364 Q260 380 370 364" fill="none" stroke="#B98455" stroke-opacity=".2" stroke-width="2"/>
+                  </g>
+
+                  <g class="pour-layer pour-layer--foam" style="transform-origin: 260px 352px">
+                    <path d="M70 352 L70 328 Q86 330 94 312 Q106 290 130 296 Q146 280 170 288 Q190 274 212 284 Q232 274 254 284 Q274 272 296 282 Q318 274 338 286 Q358 276 378 292 Q400 292 408 310 Q422 326 450 328 L450 352 Z" fill="url(#foamGrad)"/>
+                    <g fill="#FFFDF8" fill-opacity=".86" stroke="#E3C6A1" stroke-width="1">
+                      <circle cx="148" cy="322" r="4.4"/>
+                      <circle cx="178" cy="310" r="3"/>
+                      <circle cx="208" cy="320" r="5.2"/>
+                      <circle cx="240" cy="306" r="2.8"/>
+                      <circle cx="268" cy="316" r="4"/>
+                      <circle cx="300" cy="304" r="3.2"/>
+                      <circle cx="330" cy="316" r="4.8"/>
+                      <circle cx="360" cy="306" r="2.8"/>
+                      <circle cx="380" cy="324" r="3.6"/>
+                    </g>
+                  </g>
+
+                  <!-- Объём: затемнение по краям и свет внутри -->
+                  <rect x="90" y="150" width="340" height="500" fill="url(#liquidShade)"/>
+                  <path d="M103 156 L129 608" fill="none" stroke="#F4EBDD" stroke-opacity=".24" stroke-width="5"/>
+                  <path d="M417 156 L391 608" fill="none" stroke="#F4EBDD" stroke-opacity=".13" stroke-width="9"/>
+                </g>
+
+                <!-- Стекло: блики и кромка -->
+                <path d="M136 206 L151 552" fill="none" stroke="url(#highlightGrad)" stroke-width="12" stroke-linecap="round" filter="url(#blurGlass)" aria-hidden="true"/>
+                <path d="M396 214 L384 500" fill="none" stroke="url(#highlightGrad)" stroke-width="4" stroke-linecap="round" opacity=".7" aria-hidden="true"/>
+                <path d="M136 640 Q260 661 384 640" fill="none" stroke="#F4EBDD" stroke-opacity=".26" stroke-width="2" aria-hidden="true"/>
+                <ellipse cx="260" cy="637" rx="132" ry="12" fill="none" stroke="#F4EBDD" stroke-opacity=".16" aria-hidden="true"/>
+
+                <ellipse cx="260" cy="152" rx="164" ry="29" fill="#F4EBDD" fill-opacity=".045" stroke="#F4EBDD" stroke-opacity=".82" stroke-width="2.2" aria-hidden="true"/>
+                <ellipse cx="260" cy="155" rx="151" ry="22" fill="none" stroke="#F4EBDD" stroke-opacity=".26" stroke-width="1.2" aria-hidden="true"/>
+                <path d="M119 142 Q152 125 200 123" fill="none" stroke="#FFF8EE" stroke-opacity=".72" stroke-width="3" stroke-linecap="round" aria-hidden="true"/>
+
+                <!-- Пар: появляется последним -->
+                <g class="steam" aria-hidden="true">
+                  <g class="steam__wisp steam__wisp--1">
+                    <path d="M194 132 C 170 104 212 84 194 56 C 178 32 200 22 192 6" fill="none" stroke="url(#steamGrad)" stroke-width="10" stroke-linecap="round" filter="url(#blurSteam)"/>
+                  </g>
+                  <g class="steam__wisp steam__wisp--2">
+                    <path d="M262 124 C 240 96 286 76 266 46 C 250 22 274 14 264 0" fill="none" stroke="url(#steamGrad)" stroke-width="8" stroke-linecap="round" filter="url(#blurSteam)"/>
+                  </g>
+                  <g class="steam__wisp steam__wisp--3">
+                    <path d="M326 132 C 304 106 346 88 328 60 C 312 36 334 24 326 8" fill="none" stroke="url(#steamGrad)" stroke-width="9" stroke-linecap="round" filter="url(#blurSteam)"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="pour">
+              <div class="pour__head">
+                <span class="pour__label">Собираем час</span>
+                <span class="pour__minutes"><b data-minutes>60</b><span> / 60 минут</span></span>
+              </div>
+
+              <div class="pour__track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+              <ol class="pour__list">
+                <li class="pour__item" data-step="0">
+                  <span class="pour__num">01</span>
+                  <div class="pour__body">
+                    <p class="pour__name">Эспрессо</p>
+                    <p class="pour__desc">Крепкая основа. Чтобы глаза открылись.</p>
+                  </div>
+                </li>
+                <li class="pour__item" data-step="1">
+                  <span class="pour__num">02</span>
+                  <div class="pour__body">
+                    <p class="pour__name">Молоко</p>
+                    <p class="pour__desc">Тёплое и мягкое. Чтобы стало спокойнее.</p>
+                  </div>
+                </li>
+                <li class="pour__item" data-step="2">
+                  <span class="pour__num">03</span>
+                  <div class="pour__body">
+                    <p class="pour__name">Пенка</p>
+                    <p class="pour__desc">Лёгкая шапка. Просто для удовольствия.</p>
+                  </div>
+                </li>
+                <li class="pour__item" data-step="3">
+                  <span class="pour__num">04</span>
+                  <div class="pour__body">
+                    <p class="pour__name">Пар</p>
+                    <p class="pour__desc">Последний штрих. Можно выдохнуть.</p>
+                  </div>
+                </li>
+              </ol>
+              <p class="pour__waiting">Четыре слоя — и станет тепло.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__hint" aria-hidden="true">
+          <span class="hero__hint-text">Листайте вниз — нальём кофе</span>
+          <span class="hero__hint-icon">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v11m-4.2-4.2L8 13.5l4.2-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         01. О кофейне — светлый молочный блок, история и три принципа
+         ============================================================ -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="about__grid">
+          <div class="about__copy reveal">
+            <p class="eyebrow eyebrow--dark"><span class="eyebrow__num">01</span> О кофейне</p>
+            <h2 class="display about__title" id="about-title">Час — это <em>не мало.</em></h2>
+            <p class="about__lead">«Тёплый час» — маленькая кофейня на восемнадцать мест, где не пытаются удивить сложными названиями. Здесь верят, что хороший кофе и спокойная обстановка — уже достаточный повод зайти.</p>
+            <div class="about__story">
+              <p>Идея появилась буднично. Мы заметили, что в городе много мест, где можно быстро выпить кофе, и почти нет мест, где с ним можно спокойно посидеть. Так родилась кофейня, в которой к гостю относятся как к соседу, зашедшему погреться: без суеты, лишних вопросов и взглядов на часы.</p>
+              <p>У нас нет официантов в белых перчатках и сложного этикета. Заказ можно сделать у стойки, сесть к окну, достать книгу или ноутбук — и никто не будет напоминать, что пора освободить столик. Мы лишь принесём воды и, если захотите, подскажем, какой напиток сейчас звучит особенно хорошо.</p>
+            </div>
+            <blockquote class="about__quote">
+              <p>«Час — это не про ожидание. Это разрешение себе остановиться».</p>
+            </blockquote>
+          </div>
+
+          <div class="about__dial reveal" aria-hidden="true">
+            <svg viewBox="0 0 420 420" focusable="false">
+              <circle cx="210" cy="210" r="208" fill="#2A1A14"/>
+              <circle class="dial__ticks" cx="210" cy="210" r="186" fill="none" stroke="#F4EBDD" stroke-opacity=".46" stroke-width="8" stroke-dasharray="1.8 17.68"/>
+              <circle cx="210" cy="210" r="154" fill="none" stroke="#F4EBDD" stroke-opacity=".12" stroke-width="1.5"/>
+              <circle cx="210" cy="210" r="140" fill="none" stroke="#F4EBDD" stroke-opacity=".1" stroke-width="1.5"/>
+              <circle cx="210" cy="210" r="140" fill="none" stroke="#FF6B2C" stroke-width="7" stroke-linecap="round" stroke-dasharray="879.65" stroke-dashoffset="176" transform="rotate(-90 210 210)"/>
+              <circle cx="76.9" cy="166.7" r="13" fill="#FF6B2C"/>
+              <circle cx="76.9" cy="166.7" r="4.5" fill="#FFF3E4"/>
+              <circle cx="210" cy="210" r="128" fill="none" stroke="#F4EBDD" stroke-opacity=".08" stroke-width="1"/>
+            </svg>
+            <div class="about__dial-text">
+              <span class="about__dial-num">60</span>
+              <span class="about__dial-unit">минут</span>
+              <span class="about__dial-cap">столько длится тёплый час</span>
+            </div>
+          </div>
+        </div>
+
+        <ol class="principles" aria-label="Три принципа кофейни">
+          <li class="principles__item reveal">
+            <span class="principles__num">01</span>
+            <div>
+              <h3 class="principles__name">Не торопим</h3>
+              <p class="principles__text">Не включаем музыку громче разговора и не просим освободить столик. За чашкой можно сидеть столько, сколько нужно.</p>
+            </div>
+          </li>
+          <li class="principles__item reveal">
+            <span class="principles__num">02</span>
+            <div>
+              <h3 class="principles__name">Готовим понятно</h3>
+              <p class="principles__text">У каждого напитка в меню есть состав, объём и цена — без сносок мелким шрифтом. А на пакете зерна указаны страна и дата обжарки.</p>
+            </div>
+          </li>
+          <li class="principles__item reveal">
+            <span class="principles__num">03</span>
+            <div>
+              <h3 class="principles__name">Помним мелочи</h3>
+              <p class="principles__text">Кто пьёт без сахара, кому ближе место у окна, у кого аллергия на орехи. Внимание к деталям у нас важнее скорости.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         02. Хит недели — оранжевый блок с крупной иллюстрацией рафа
+         ============================================================ -->
+    <section class="section hit" id="hit" aria-labelledby="hit-title">
+      <div class="container hit__grid">
+        <div class="hit__copy reveal">
+          <p class="eyebrow eyebrow--ink"><span class="eyebrow__num">02</span> Хит недели</p>
+          <h2 class="display hit__title" id="hit-title">Раф <em>«Медовый час»</em></h2>
+          <p class="hit__lead">Мягкий раф, в котором мёд звучит ярко, но не приторно. Мы добавляем щепотку морской соли — она собирает вкус воедино, — а сверху посыпаем обжаренным миндалём и тёртой корицей.</p>
+
+          <dl class="hit__facts">
+            <div class="hit__fact">
+              <dt>Цена</dt>
+              <dd class="hit__price">340&nbsp;₽</dd>
+            </div>
+            <div class="hit__fact">
+              <dt>Объём</dt>
+              <dd>350 мл</dd>
+            </div>
+            <div class="hit__fact">
+              <dt>Готовим</dt>
+              <dd>4–5 минут</dd>
+            </div>
+          </dl>
+
+          <h3 class="hit__sub">Что внутри</h3>
+          <ul class="hit__comp">
+            <li>эспрессо из бразильского зерна</li>
+            <li>сливки 11%</li>
+            <li>цветочный мёд</li>
+            <li>морская соль</li>
+            <li>корица</li>
+            <li>миндальная крошка</li>
+          </ul>
+
+          <p class="hit__note">Идеален, когда хочется сладкого, но не приторного, и когда вечер только начинается. В меню он пробудет до воскресенья — дальше уступит место следующему герою недели.</p>
+
+          <div class="hit__actions">
+            <a class="btn btn--dark" href="#booking">
+              Забронировать столик
+              <svg class="icon icon--arrow" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11m-4.2-4.2L13.5 8l-4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="text-link text-link--ink" href="#menu">
+              Смотреть всё меню
+              <svg class="icon icon--down" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v11m-4.2-4.2L8 13.5l4.2-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="hit__art reveal" aria-hidden="true">
+          <svg viewBox="0 0 520 620" focusable="false">
+            <defs>
+              <linearGradient id="hitCup" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFFBF4"/>
+                <stop offset=".55" stop-color="#F6E7D0"/>
+                <stop offset="1" stop-color="#E2C39A"/>
+              </linearGradient>
+              <linearGradient id="hitFoam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFFCF6"/>
+                <stop offset="1" stop-color="#F0D8B6"/>
+              </linearGradient>
+              <filter id="hitBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="9"/>
+              </filter>
+            </defs>
+
+            <circle cx="260" cy="310" r="228" fill="#F4EBDD"/>
+            <circle cx="260" cy="310" r="247" fill="none" stroke="#2A1A14" stroke-opacity=".30" stroke-width="1.6" stroke-dasharray="2 11"/>
+            <circle cx="108" cy="126" r="11" fill="#FF6B2C"/>
+            <circle cx="438" cy="458" r="16" fill="#C98A4B"/>
+            <path d="M420 106l7 18 18 7-18 7-7 18-7-18-18-7 18-7z" fill="#2A1A14" opacity=".82"/>
+            <path d="M80 430l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#2A1A14" opacity=".55"/>
+
+            <g fill="none" stroke="#2A1A14" stroke-opacity=".24" stroke-width="11" stroke-linecap="round">
+              <path d="M190 196 C 172 174 202 158 188 134 C 178 116 194 106 190 94"/>
+              <path d="M252 190 C 234 168 266 152 250 126 C 240 108 256 98 252 86"/>
+              <path d="M314 196 C 296 174 326 158 312 134 C 302 116 318 106 314 94"/>
+            </g>
+
+            <ellipse cx="256" cy="514" rx="176" ry="26" fill="#2A1A14" opacity=".2" filter="url(#hitBlur)"/>
+            <ellipse cx="256" cy="506" rx="150" ry="20" fill="#F9F1E6" stroke="#2A1A14" stroke-width="7"/>
+
+            <path d="M352 292 C 448 282 458 428 352 446 L352 406 C 412 394 412 330 352 332 Z" fill="#F6E7D0" stroke="#2A1A14" stroke-width="7" stroke-linejoin="round"/>
+
+            <path d="M104 232 H356 L338 446 Q333 500 278 500 H182 Q127 500 122 446 Z" fill="url(#hitCup)" stroke="#2A1A14" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M114 376 Q 184 352 258 370 T 345 362" fill="none" stroke="#FF6B2C" stroke-width="9" stroke-linecap="round"/>
+            <path d="M114 394 Q 184 370 258 388 T 345 380" fill="none" stroke="#FF6B2C" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+
+            <ellipse cx="230" cy="232" rx="126" ry="34" fill="#FFF9EF" stroke="#2A1A14" stroke-width="7"/>
+            <ellipse cx="230" cy="232" rx="104" ry="24" fill="url(#hitFoam)"/>
+
+            <g transform="rotate(-40 320 212)">
+              <rect x="306" y="198" width="150" height="26" rx="10" fill="#A45A2A" stroke="#2A1A14" stroke-width="7"/>
+              <path d="M326 211 H438" stroke="#D8935A" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+            </g>
+
+            <g fill="none" stroke="#B56C2E" stroke-width="6" stroke-linecap="round">
+              <path d="M158 228 C 178 212 196 244 220 228 C 244 212 260 242 286 226 C 302 216 314 228 322 236"/>
+              <path d="M180 242 C 200 250 216 236 236 244 C 254 250 272 238 292 242"/>
+            </g>
+            <g fill="#8A4A24">
+              <ellipse cx="176" cy="221" rx="7" ry="3.5" transform="rotate(-24 176 221)"/>
+              <ellipse cx="246" cy="215" rx="6" ry="3" transform="rotate(18 246 215)"/>
+              <ellipse cx="300" cy="229" rx="7" ry="3.2" transform="rotate(-12 300 229)"/>
+              <ellipse cx="212" cy="237" rx="5" ry="2.6" transform="rotate(30 212 237)"/>
+              <ellipse cx="272" cy="252" rx="4.5" ry="2.4" transform="rotate(-20 272 252)"/>
+            </g>
+          </svg>
+          <span class="hit__stamp">хит<br>недели</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         03. Меню — тёмный блок, 5 категорий и 37 позиций
+         ============================================================ -->
+    <section class="section menu-section" id="menu" aria-labelledby="menu-title">
+      <div class="container">
+        <header class="menu-head reveal">
+          <div>
+            <p class="eyebrow eyebrow--light"><span class="eyebrow__num">03</span> Меню</p>
+            <h2 class="display menu-head__title" id="menu-title">Меню <em>на каждый час</em></h2>
+          </div>
+          <p class="menu-head__note">Тридцать семь позиций: кофе, чай и какао, холодные напитки, еда и десерты. У каждой — описание, объём или вес и цена в рублях. Выбирайте спокойно: официант не стоит над душой.</p>
+        </header>
+
+        <div class="menu-tabs" role="tablist" aria-label="Категории меню">
+          <button class="menu-tab is-active" type="button" role="tab" id="tab-coffee" aria-controls="panel-coffee" aria-selected="true" tabindex="0">Кофе <span>9</span></button>
+          <button class="menu-tab" type="button" role="tab" id="tab-tea" aria-controls="panel-tea" aria-selected="false" tabindex="-1">Чай и какао <span>7</span></button>
+          <button class="menu-tab" type="button" role="tab" id="tab-cold" aria-controls="panel-cold" aria-selected="false" tabindex="-1">Холодное <span>7</span></button>
+          <button class="menu-tab" type="button" role="tab" id="tab-food" aria-controls="panel-food" aria-selected="false" tabindex="-1">Еда <span>7</span></button>
+          <button class="menu-tab" type="button" role="tab" id="tab-dessert" aria-controls="panel-dessert" aria-selected="false" tabindex="-1">Десерты <span>7</span></button>
+        </div>
+
+        <!-- Кофе -->
+        <div class="menu-panel is-active" id="panel-coffee" role="tabpanel" aria-labelledby="tab-coffee" tabindex="0">
+          <h3 class="menu-panel__title">Кофе</h3>
+          <div class="menu-list">
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Эспрессо</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">160&nbsp;₽</p></div>
+              <p class="menu-item__desc">Двойной шот из бразильского зерна: плотное тело, ореховая сладость и короткая горчинка в финале.</p>
+              <p class="menu-item__meta">40 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Американо</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">190&nbsp;₽</p></div>
+              <p class="menu-item__desc">Эспрессо, разбавленный горячей водой. Лёгкий, прозрачный по вкусу, с долгим послевкусием какао.</p>
+              <p class="menu-item__meta">250 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Капучино</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">240&nbsp;₽</p></div>
+              <p class="menu-item__desc">Классика с плотной молочной пенкой. Молоко смягчает горечь, но не прячет характер кофе.</p>
+              <p class="menu-item__meta">250 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Флэт уайт</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">250&nbsp;₽</p></div>
+              <p class="menu-item__desc">Меньше молока, больше кофе. Для тех, кому капучино кажется слишком нежным.</p>
+              <p class="menu-item__meta">220 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Латте</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">260&nbsp;₽</p></div>
+              <p class="menu-item__desc">Много молока и тонкий слой пенки. Мягкий и сливочный, с деликатной ноткой эспрессо.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Раф «Медовый час»</h4><span class="menu-item__tag">хит недели</span><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">340&nbsp;₽</p></div>
+              <p class="menu-item__desc">Сливки, цветочный мёд, щепотка соли и корица. Хит этой недели — попробуйте, пока он в меню.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Мокка</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">290&nbsp;₽</p></div>
+              <p class="menu-item__desc">Эспрессо, молоко и тёмный шоколад. Густой, сладкий, с благородной горчинкой какао.</p>
+              <p class="menu-item__meta">300 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Кортадо</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">220&nbsp;₽</p></div>
+              <p class="menu-item__desc">Эспрессо с небольшим количеством тёплого молока в маленьком стакане. Концентрированный и ровный.</p>
+              <p class="menu-item__meta">150 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Турка с кардамоном</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">240&nbsp;₽</p></div>
+              <p class="menu-item__desc">Мелко смолотый кофе, сваренный в турке с кардамоном. Густой, пряный, с осадком — не размешивайте до конца.</p>
+              <p class="menu-item__meta">120 мл</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Чай и какао -->
+        <div class="menu-panel" id="panel-tea" role="tabpanel" aria-labelledby="tab-tea" tabindex="0">
+          <h3 class="menu-panel__title">Чай и какао</h3>
+          <div class="menu-list">
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Чёрный чай с чабрецом</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">190&nbsp;₽</p></div>
+              <p class="menu-item__desc">Крепкий листовой чай с веточкой чабреца. Согревает с первого глотка, хорошо идёт с молоком.</p>
+              <p class="menu-item__meta">300 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Облепиховый чай</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">250&nbsp;₽</p></div>
+              <p class="menu-item__desc">Чёрный чай, пюре облепихи, апельсин и капля мёда. Кисло-сладкий, яркий, согревающий.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Иван-чай с малиной</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">220&nbsp;₽</p></div>
+              <p class="menu-item__desc">Ферментированный иван-чай и сушёная малина. Без кофеина, с лёгкой ягодной кислинкой.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Зелёный чай с жасмином</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">190&nbsp;₽</p></div>
+              <p class="menu-item__desc">Нежные листья сенчи и лепестки жасмина. Свежий и цветочный, без горечи, если не передержать.</p>
+              <p class="menu-item__meta">300 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Матча-латте</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">290&nbsp;₽</p></div>
+              <p class="menu-item__desc">Взбитый японский порошок матти с молоком. Травянистый, сливочный, бодрит мягче эспрессо.</p>
+              <p class="menu-item__meta">300 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Какао на молоке</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">220&nbsp;₽</p></div>
+              <p class="menu-item__desc">Настоящий какао-порошок, сваренный на молоке, с щепоткой соли. Густое, тёмное, без приторной сладости.</p>
+              <p class="menu-item__meta">300 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Ромашковый чай с мёдом</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">210&nbsp;₽</p></div>
+              <p class="menu-item__desc">Ромашка, липа и ложка липового мёда. Вечерний вариант для тех, кому кофе уже поздно.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Холодное -->
+        <div class="menu-panel" id="panel-cold" role="tabpanel" aria-labelledby="tab-cold" tabindex="0">
+          <h3 class="menu-panel__title">Холодное</h3>
+          <div class="menu-list">
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Айс-латте</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">270&nbsp;₽</p></div>
+              <p class="menu-item__desc">Холодное молоко, эспрессо и лёд. Прозрачные слои, которые красиво смешиваются, если размешать.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Айс-раф «Солёная карамель»</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">330&nbsp;₽</p></div>
+              <p class="menu-item__desc">Сливки, карамель и щепотка соли, взбитые с кубиками льда. Прохладный, но всё равно сливочный.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Эспрессо-тоник</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">290&nbsp;₽</p></div>
+              <p class="menu-item__desc">Двойной эспрессо, тоник, ломтик апельсина и много льда. Горько, кисло, шипуче — идеально в жару.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Холодный чай «Облепиха-маракуйя»</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">250&nbsp;₽</p></div>
+              <p class="menu-item__desc">Заваренный заранее чёрный чай, облепиховый сироп и пюре маракуйи. Яркий, кислый, освежающий.</p>
+              <p class="menu-item__meta">400 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Холодный матча-латте</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">300&nbsp;₽</p></div>
+              <p class="menu-item__desc">Матча, холодное молоко и лёд. Травянистый вкус и нежная сливочность.</p>
+              <p class="menu-item__meta">350 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Молочный коктейль «Ваниль-пекан»</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">320&nbsp;₽</p></div>
+              <p class="menu-item__desc">Молоко, ванильное мороженое и паста из пекана. Густой, сладкий, с ореховой крошкой.</p>
+              <p class="menu-item__meta">400 мл</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Лимонад «Малина-базилик»</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">230&nbsp;₽</p></div>
+              <p class="menu-item__desc">Домашний лимонад на малиновом пюре с базиликовым сиропом и содовой. Без кофеина, но с характером.</p>
+              <p class="menu-item__meta">400 мл</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Еда -->
+        <div class="menu-panel" id="panel-food" role="tabpanel" aria-labelledby="tab-food" tabindex="0">
+          <h3 class="menu-panel__title">Еда</h3>
+          <div class="menu-list">
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Круассан с маслом</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">150&nbsp;₽</p></div>
+              <p class="menu-item__desc">Слоёный круассан на французском масле. Хрустит снаружи, тянется внутри — просто и честно.</p>
+              <p class="menu-item__meta">80 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Круассан с миндальным кремом</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">220&nbsp;₽</p></div>
+              <p class="menu-item__desc">Тот же круассан, только с кремом франжипан и хлопьями миндаля сверху. Для любителей орехов.</p>
+              <p class="menu-item__meta">110 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Сэндвич с индейкой и грушей</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">290&nbsp;₽</p></div>
+              <p class="menu-item__desc">Зерновой хлеб, запечённая индейка, сладкая груша и горчично-медовый соус. Сытный, но не тяжёлый.</p>
+              <p class="menu-item__meta">180 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Фокачча с вялеными томатами</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">240&nbsp;₽</p></div>
+              <p class="menu-item__desc">Воздушное тесто на оливковом масле, вяленые томаты, оливки и щепотка орегано.</p>
+              <p class="menu-item__meta">140 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Гранола с йогуртом</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">230&nbsp;₽</p></div>
+              <p class="menu-item__desc">Домашняя гранола на меду, греческий йогурт и сезонные ягоды. Хороший завтрак, если не хочется сладкого.</p>
+              <p class="menu-item__meta">220 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Скрэмбл с авокадо</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">310&nbsp;₽</p></div>
+              <p class="menu-item__desc">Два яйца, сливочный скрэмбл, ломтики авокадо и тост из бородинского хлеба. Подаём до 14:00.</p>
+              <p class="menu-item__meta">190 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Чиабатта с томатами и страчателлой</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">320&nbsp;₽</p></div>
+              <p class="menu-item__desc">Тёплая чиабатта, сливочная страчателла, томаты конфи и базилик. Лёгкий обед, если до вечера ещё далеко.</p>
+              <p class="menu-item__meta">200 г</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Десерты -->
+        <div class="menu-panel" id="panel-dessert" role="tabpanel" aria-labelledby="tab-dessert" tabindex="0">
+          <h3 class="menu-panel__title">Десерты</h3>
+          <div class="menu-list">
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Медовик</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">260&nbsp;₽</p></div>
+              <p class="menu-item__desc">Мягкие медовые коржи и крем на сметане. Не приторный: мёда ровно столько, чтобы узнать его с первой ложки.</p>
+              <p class="menu-item__meta">120 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Брауни с грецким орехом</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">230&nbsp;₽</p></div>
+              <p class="menu-item__desc">Плотный шоколадный брауни с влажной серединой и грецким орехом. Лучше всего — с чёрным кофе.</p>
+              <p class="menu-item__meta">110 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Чизкейк «Нью-Йорк»</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">270&nbsp;₽</p></div>
+              <p class="menu-item__desc">Классический сливочный чизкейк на песочной основе. Подаём с ложкой ягодного соуса.</p>
+              <p class="menu-item__meta">120 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Тарталетка с лимонным курдом</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">240&nbsp;₽</p></div>
+              <p class="menu-item__desc">Хрустящая песочная тарталетка, кислый лимонный курд и обожжённая меренга.</p>
+              <p class="menu-item__meta">110 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Сырники с абрикосовым вареньем</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">250&nbsp;₽</p></div>
+              <p class="menu-item__desc">Тёплые сырники из домашнего творога, сметана и абрикосовое варенье. Подаём разогретыми.</p>
+              <p class="menu-item__meta">180 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Печенье с шоколадной крошкой</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">130&nbsp;₽</p></div>
+              <p class="menu-item__desc">Два овсяных печенья с шоколадной крошкой. Мы печём их каждое утро и подаём тёплыми.</p>
+              <p class="menu-item__meta">70 г</p>
+            </article>
+            <article class="menu-item">
+              <div class="menu-item__row"><h4 class="menu-item__name">Мороженое с солёной карамелью</h4><span class="menu-item__dots" aria-hidden="true"></span><p class="menu-item__price">210&nbsp;₽</p></div>
+              <p class="menu-item__desc">Два шарика ванильного мороженого, солёная карамель и жареный арахис.</p>
+              <p class="menu-item__meta">120 г</p>
+            </article>
+          </div>
+        </div>
+
+        <footer class="menu-foot reveal">
+          <p>Объём напитков указан в миллилитрах, вес еды и десертов — в граммах. Цены — в рублях, без скрытых доплат.</p>
+          <p>Если у вас аллергия на орехи, молоко, глютен или яйца — предупредите, пожалуйста, заранее: подскажем, что выбрать.</p>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         04. Конструктор напитка — светлый карамельный блок с живым стаканом
+         ============================================================ -->
+    <section class="section builder" id="builder" aria-labelledby="builder-title">
+      <div class="container">
+        <header class="builder__head reveal">
+          <div>
+            <p class="eyebrow eyebrow--dark"><span class="eyebrow__num">04</span> Конструктор</p>
+            <h2 class="display builder__title" id="builder-title">Соберите напиток <em>под себя</em></h2>
+          </div>
+          <p class="builder__note">Выберите основу, объём, молоко и сироп — стакан справа и цена обновятся сразу. Это не заказ, а способ понять, чего хочется. Всё, что получится, бариста соберёт у стойки.</p>
+        </header>
+
+        <div class="builder__layout">
+          <form class="builder__controls reveal" id="builder-form" aria-label="Параметры напитка">
+            <noscript><p class="builder__noscript">Для интерактивного конструктора нужен JavaScript. Сейчас справа показан базовый вариант: капучино, 350 мл, обычное молоко, без сиропа — 290&nbsp;₽. Все остальные сочетания можно выбрать у стойки.</p></noscript>
+            <fieldset class="builder__group">
+              <legend class="builder__legend">Основа <span>цена за 250 мл</span></legend>
+              <div class="builder__options builder__options--base">
+                <label class="opt">
+                  <input type="radio" name="base" value="cappuccino" checked>
+                  <span class="opt__box"><span class="opt__name">Капучино</span><span class="opt__price">240&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="base" value="latte">
+                  <span class="opt__box"><span class="opt__name">Латте</span><span class="opt__price">260&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="base" value="raf">
+                  <span class="opt__box"><span class="opt__name">Раф</span><span class="opt__price">300&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="base" value="americano">
+                  <span class="opt__box"><span class="opt__name">Американо</span><span class="opt__price">190&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="base" value="matcha">
+                  <span class="opt__box"><span class="opt__name">Матча</span><span class="opt__price">270&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="base" value="cacao">
+                  <span class="opt__box"><span class="opt__name">Какао</span><span class="opt__price">220&nbsp;₽</span></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="builder__group">
+              <legend class="builder__legend">Объём</legend>
+              <div class="builder__options builder__options--three">
+                <label class="opt">
+                  <input type="radio" name="volume" value="250">
+                  <span class="opt__box"><span class="opt__name">250 мл</span><span class="opt__price">без доплаты</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="volume" value="350" checked>
+                  <span class="opt__box"><span class="opt__name">350 мл</span><span class="opt__price">+50&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="volume" value="450">
+                  <span class="opt__box"><span class="opt__name">450 мл</span><span class="opt__price">+90&nbsp;₽</span></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="builder__group">
+              <legend class="builder__legend">Молоко</legend>
+              <div class="builder__options">
+                <label class="opt">
+                  <input type="radio" name="milk" value="regular" checked>
+                  <span class="opt__box"><span class="opt__name">Обычное 3,2%</span><span class="opt__price">+0&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="milk" value="baked">
+                  <span class="opt__box"><span class="opt__name">Топлёное</span><span class="opt__price">+30&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="milk" value="oat">
+                  <span class="opt__box"><span class="opt__name">Овсяное</span><span class="opt__price">+40&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="milk" value="almond">
+                  <span class="opt__box"><span class="opt__name">Миндальное</span><span class="opt__price">+50&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="milk" value="lactose">
+                  <span class="opt__box"><span class="opt__name">Безлактозное</span><span class="opt__price">+30&nbsp;₽</span></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="builder__group">
+              <legend class="builder__legend">Сироп</legend>
+              <div class="builder__options">
+                <label class="opt">
+                  <input type="radio" name="syrup" value="none" checked>
+                  <span class="opt__box"><span class="opt__name">Без сиропа</span><span class="opt__price">+0&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="syrup" value="vanilla">
+                  <span class="opt__box"><span class="opt__name">Ваниль</span><span class="opt__price">+40&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="syrup" value="caramel">
+                  <span class="opt__box"><span class="opt__name">Солёная карамель</span><span class="opt__price">+40&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="syrup" value="hazelnut">
+                  <span class="opt__box"><span class="opt__name">Лесной орех</span><span class="opt__price">+40&nbsp;₽</span></span>
+                </label>
+                <label class="opt">
+                  <input type="radio" name="syrup" value="lavender">
+                  <span class="opt__box"><span class="opt__name">Лаванда</span><span class="opt__price">+40&nbsp;₽</span></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <p class="builder__hint">Все сиропы — по 40&nbsp;₽, молоко на выбор — от 30&nbsp;₽. Если хочется чего-то, чего нет в списке, скажите бариста: придумаем вместе.</p>
+          </form>
+
+          <aside class="builder__result reveal" aria-label="Получившийся напиток">
+            <p class="builder__kicker"><span>Ваш напиток</span><span class="builder__kicker-dot" aria-hidden="true"></span><span>собирается вживую</span></p>
+
+            <div class="builder__stage" aria-hidden="true">
+              <svg class="builder__glass-svg" viewBox="0 0 360 450" focusable="false">
+                <defs>
+                  <clipPath id="builderGlassClip">
+                    <path d="M70 70 H290 L272 392 Q269 418 242 418 H118 Q91 418 88 392 Z"/>
+                  </clipPath>
+                </defs>
+
+                <g class="builder__steam">
+                  <path d="M138 48 C 126 32 148 22 136 8"/>
+                  <path d="M182 50 C 170 34 192 24 180 10"/>
+                  <path d="M226 48 C 214 32 236 22 224 8"/>
+                </g>
+
+                <ellipse cx="180" cy="432" rx="96" ry="9" fill="#1D100C" opacity=".18"/>
+
+                <g clip-path="url(#builderGlassClip)">
+                  <rect x="40" y="292" width="280" height="120" fill="#8A5330" data-layer="base"/>
+                  <rect x="40" y="185" width="280" height="108" fill="#F7EFE2" data-layer="milk"/>
+                  <rect x="40" y="157" width="280" height="29" fill="#FFF8EE" data-layer="foam"/>
+                  <ellipse cx="180" cy="159" rx="98" ry="9" fill="#FFF8EE" opacity=".5" data-layer="surface"/>
+                </g>
+
+                <path d="M70 70 H290 L272 392 Q269 418 242 418 H118 Q91 418 88 392 Z" fill="none" stroke="#F4EBDD" stroke-width="4.5" stroke-linejoin="round"/>
+                <ellipse cx="180" cy="70" rx="110" ry="20" fill="none" stroke="#F4EBDD" stroke-width="4.5"/>
+                <path d="M96 98 L104 300" fill="none" stroke="#FFF8EE" stroke-width="5" stroke-linecap="round" opacity=".22"/>
+
+                <g class="builder__ticks" fill="none" stroke="#F4EBDD" stroke-width="1.5" stroke-linecap="round">
+                  <path d="M298 92 H312" opacity=".5"/>
+                  <path d="M298 157 H312" opacity=".7"/>
+                  <path d="M298 222 H312" opacity=".5"/>
+                </g>
+                <g class="builder__tick-labels" fill="#F4EBDD" opacity=".62" font-family="Onest, system-ui, sans-serif" font-size="11" font-weight="600">
+                  <text x="320" y="96">450</text>
+                  <text x="320" y="161">350</text>
+                  <text x="320" y="226">250</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="builder__summary">
+              <h3 class="builder__name" data-builder-name>Капучино</h3>
+              <p class="builder__recipe" data-builder-recipe>Капучино · 350 мл · обычное молоко · без сиропа</p>
+              <p class="builder__desc" data-builder-desc>Плотная молочная пенка и мягкий эспрессо. Классика, которую мы варим внимательно: от температуры молока здесь зависит почти всё.</p>
+            </div>
+
+            <div class="builder__total">
+              <span>Итого</span>
+              <strong data-builder-price>290&nbsp;₽</strong>
+            </div>
+
+            <div class="builder__actions">
+              <button class="btn btn--primary" type="button" data-builder-random>
+                <svg class="icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 5.5h2.2c1.2 0 2.1.5 2.8 1.5l2.9 4c.7 1 1.6 1.5 2.8 1.5h2.3M2.5 12.5h2.2c1.2 0 2.1-.5 2.8-1.5l.7-1M9.1 7.9l.6-.9c.7-1 1.6-1.5 2.8-1.5h2.3M13.2 3.1l2.4 2.4-2.4 2.4M13.2 10.1l2.4 2.4-2.4 2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Удиви меня
+              </button>
+              <button class="builder__reset" type="button" data-builder-reset>Сбросить настройки</button>
+            </div>
+
+            <p class="builder__foot">Рецепт примерный: бариста может предложить другой объём или способ приготовления, если так напиток получится вкуснее.</p>
+            <p class="visually-hidden" role="status" aria-live="polite" data-builder-live></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         05. Наши зёрна — тёмный блок, четыре сорта и шкалы вкуса
+         ============================================================ -->
+    <section class="section beans" id="beans" aria-labelledby="beans-title">
+      <div class="container">
+        <header class="beans__head reveal">
+          <div>
+            <p class="eyebrow eyebrow--light"><span class="eyebrow__num">05</span> Наши зёрна</p>
+            <h2 class="display beans__title" id="beans-title">Четыре сорта, <em>четыре характера</em></h2>
+          </div>
+          <div class="beans__intro">
+            <p>Мы работаем с четырьмя поставщиками и обжариваем зерно небольшими партиями по средам. На каждом пакете — страна, ферма, дата обжарки и вкусовые ноты, чтобы вы знали, что именно пьёте.</p>
+            <p class="beans__legend"><strong>Как читать шкалы.</strong> Кислотность и горечь мы оцениваем по пятибалльной шкале: 1 — почти не чувствуется, 5 — выражено ярко. Это вкус в чашке, а не «крепость» кофеина.</p>
+          </div>
+        </header>
+
+        <div class="beans__grid">
+          <article class="bean-card reveal" style="--bean-glow: rgba(255, 107, 44, 0.24)">
+            <header class="bean-card__head">
+              <span class="bean-card__num">01</span>
+              <span class="bean-card__roast">средне-тёмная обжарка</span>
+            </header>
+            <div class="bean-card__body">
+              <p class="bean-card__country">Бразилия · Серрадо</p>
+              <h3 class="bean-card__name">Серрадо</h3>
+              <p class="bean-card__for">Для эспрессо и молочных напитков</p>
+              <div class="bean-card__taste">
+                <span class="bean-card__label">Вкус</span>
+                <ul class="bean-card__notes">
+                  <li>молочный шоколад</li>
+                  <li>фундук</li>
+                  <li>печенье</li>
+                </ul>
+              </div>
+            </div>
+            <dl class="scales">
+              <div class="scale">
+                <dt>Кислотность</dt>
+                <dd class="scale__row">
+                  <span class="scale__meter" role="img" aria-label="Кислотность: 2 из 5"><i class="is-on"></i><i class="is-on"></i><i></i><i></i><i></i></span>
+                  <span class="scale__val">2 / 5</span>
+                </dd>
+              </div>
+              <div class="scale scale--bitter">
+                <dt>Горечь</dt>
+                <dd class="scale__row">
+                  <span class="scale__meter" role="img" aria-label="Горечь: 4 из 5"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i></i></span>
+                  <span class="scale__val">4 / 5</span>
+                </dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="bean-card reveal" style="--bean-glow: rgba(201, 138, 75, 0.26); --reveal-delay: 0.08s">
+            <header class="bean-card__head">
+              <span class="bean-card__num">02</span>
+              <span class="bean-card__roast">светлая обжарка</span>
+            </header>
+            <div class="bean-card__body">
+              <p class="bean-card__country">Эфиопия · Иргачеффе</p>
+              <h3 class="bean-card__name">Иргачеффе</h3>
+              <p class="bean-card__for">Для фильтра, американо и холодного кофе</p>
+              <div class="bean-card__taste">
+                <span class="bean-card__label">Вкус</span>
+                <ul class="bean-card__notes">
+                  <li>бергамот</li>
+                  <li>персик</li>
+                  <li>жасмин</li>
+                </ul>
+              </div>
+            </div>
+            <dl class="scales">
+              <div class="scale">
+                <dt>Кислотность</dt>
+                <dd class="scale__row">
+                  <span class="scale__meter" role="img" aria-label="Кислотность: 5 из 5"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span>
+                  <span class="scale__val">5 / 5</span>
+                </dd>
+              </div>
+              <div class="scale scale--bitter">
+                <dt>Горечь</dt>
+                <dd class="scale__row">
+                  <span class="scale__meter" role="img" aria-label="Горечь: 1 из 5"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
+                  <span class="scale__val">1 / 5</span>
+                </dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="bean-card reveal" style="--bean-glow: rgba(255, 154, 102, 0.2)">
+            <header class="bean-card__head">
+              <span class="bean-card__num">03</span>
+              <span class="bean-card__roast">средняя обжарка</span>
+            </header>
+            <div class="bean-card__body">
+              <p class="bean-card__country">Колумбия · Уила</p>
+              <h3 class="bean-card__name">Уила</h3>
+              <p class="bean-card__for">Универсальный: латте, турка, флэт уайт</p>
+              <div class="bean-card__taste">
+                <span class="bean-card__label">Вкус</span>
+                <ul class="bean-card__notes">
+                  <li>карамель</li>
+                  <li>красное яблоко</li>
+                  <li>какао</li>
+                </ul>
+              </div>
+            </div>
+            <dl class="scales">
+              <div class="scale">
+                <dt>Кислотность</dt>
+                <dd class="scale__row">
+                  <span class="scale__meter" role="img" aria-label="Кислотность: 4 из 5"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i></i></span>
+                  <span class="scale__val">4 / 5</span>
+                </dd>
+              </div>
+              <div class="scale scale--bitter">
+                <dt>Горечь</dt>
+                <dd class="scale__row">
+                  <span class="scale__meter" role="img" aria-label="Горечь: 2 из 5"><i class="is-on"></i><i class="is-on"></i><i></i><i></i><i></i></span>
+                  <span class="scale__val">2 / 5</span>
+                </dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="bean-card reveal" style="--bean-glow: rgba(201, 138, 75, 0.2); --reveal-delay: 0.08s">
+            <header class="bean-card__head">
+              <span class="bean-card__num">04</span>
+              <span class="bean-card__roast">тёмная обжарка</span>
+            </header>
+            <div class="bean-card__body">
+              <p class="bean-card__country">Индонезия · Суматра</p>
+              <h3 class="bean-card__name">Манделинг</h3>
+              <p class="bean-card__for">Для турки и тех, кто любит покрепче</p>
+              <div class="bean-card__taste">
+                <span class="bean-card__label">Вкус</span>
+                <ul class="bean-card__notes">
+                  <li>тёмный шоколад</li>
+                  <li>кедр</li>
+                  <li>табак</li>
+                </ul>
+              </div>
+            </div>
+            <dl class="scales">
+              <div class="scale">
+                <dt>Кислотность</dt>
+                <dd class="scale__row">
+                  <span class="scale__meter" role="img" aria-label="Кислотность: 1 из 5"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
+                  <span class="scale__val">1 / 5</span>
+                </dd>
+              </div>
+              <div class="scale scale--bitter">
+                <dt>Горечь</dt>
+                <dd class="scale__row">
+                  <span class="scale__meter" role="img" aria-label="Горечь: 5 из 5"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span>
+                  <span class="scale__val">5 / 5</span>
+                </dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <p class="beans__foot reveal">Купить зерно домой можно на развес: 250&nbsp;г любого сорта — 690&nbsp;₽. Бариста подскажет помол под вашу турку, фильтр или кофемашину.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         06. Как мы варим — светлый блок, шесть шагов от зерна до чашки
+         ============================================================ -->
+    <section class="section brew" id="brew" aria-labelledby="brew-title">
+      <div class="container brew__layout">
+        <div class="brew__intro reveal">
+          <div class="brew__sticky">
+            <p class="eyebrow eyebrow--dark"><span class="eyebrow__num">06</span> Как мы варим</p>
+            <h2 class="display brew__title" id="brew-title">Шесть шагов <em>до чашки</em></h2>
+            <p class="brew__lead">Мы не варим «как-нибудь». Каждое утро начинается с настройки мельницы, а каждый напиток проходит один и тот же путь. Вот он — без секретов и красивых слов.</p>
+            <p class="brew__stat"><strong>3–4</strong><span>минуты проходит от вашего заказа до первой чашки на столе</span></p>
+            <p class="brew__oath">Если вкус вам не понравился — скажите. Переделаем чашку без спора и доплаты: это нормальная часть работы, а не одолжение.</p>
+          </div>
+        </div>
+
+        <ol class="brew__steps">
+          <li class="brew-step reveal">
+            <span class="brew-step__num" aria-hidden="true">01</span>
+            <div class="brew-step__body">
+              <div class="brew-step__top">
+                <h3 class="brew-step__name">Зерно</h3>
+                <span class="brew-step__tag">18 г на двойной эспрессо</span>
+              </div>
+              <p class="brew-step__text">Утром взвешиваем зерно под каждый заказ и проверяем дату обжарки. Свежее зерно не старше трёх недель: дальше оно ещё годится, но вкус становится плоским.</p>
+            </div>
+          </li>
+          <li class="brew-step reveal">
+            <span class="brew-step__num" aria-hidden="true">02</span>
+            <div class="brew-step__body">
+              <div class="brew-step__top">
+                <h3 class="brew-step__name">Помол</h3>
+                <span class="brew-step__tag">настраиваем каждое утро</span>
+              </div>
+              <p class="brew-step__text">Мельница подстраивается под погоду и зерно: меняется влажность — меняется и помол. Первый шот дня мы всегда пробуем сами, чтобы поймать нужную тонкость.</p>
+            </div>
+          </li>
+          <li class="brew-step reveal">
+            <span class="brew-step__num" aria-hidden="true">03</span>
+            <div class="brew-step__body">
+              <div class="brew-step__top">
+                <h3 class="brew-step__name">Температура</h3>
+                <span class="brew-step__tag">93 °C · 96 °C · 65 °C</span>
+              </div>
+              <p class="brew-step__text">Для эспрессо греем воду до 93 градусов, для фильтра — до 96, а молоко останавливаем на 65. Горячее молоко пахнет варёным и забивает кофе.</p>
+            </div>
+          </li>
+          <li class="brew-step reveal">
+            <span class="brew-step__num" aria-hidden="true">04</span>
+            <div class="brew-step__body">
+              <div class="brew-step__top">
+                <h3 class="brew-step__name">Пролив</h3>
+                <span class="brew-step__tag">25–30 секунд</span>
+              </div>
+              <p class="brew-step__text">Эспрессо должен течь тонкой струйкой цвета тёмного мёда. Льётся слишком быстро — мельчим помол, слишком медленно — крупним. Смотрим на часы и на крема.</p>
+            </div>
+          </li>
+          <li class="brew-step reveal">
+            <span class="brew-step__num" aria-hidden="true">05</span>
+            <div class="brew-step__body">
+              <div class="brew-step__top">
+                <h3 class="brew-step__name">Молоко</h3>
+                <span class="brew-step__tag">пена без пузырей</span>
+              </div>
+              <p class="brew-step__text">Взбиваем молоко питчером до гладкой блестящей пенки. Для капучино она плотнее, для латте — тоньше и жиже. Овсяное и миндальное взбиваем чуть дольше.</p>
+            </div>
+          </li>
+          <li class="brew-step reveal">
+            <span class="brew-step__num" aria-hidden="true">06</span>
+            <div class="brew-step__body">
+              <div class="brew-step__top">
+                <h3 class="brew-step__name">Чашка</h3>
+                <span class="brew-step__tag">3–4 минуты от заказа</span>
+              </div>
+              <p class="brew-step__text">Соединяем слои, пробуем и отдаём тёплой — в прямом смысле. Если что-то пошло не так, вы узнаете об этом первым, а мы переделаем.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         07. Один день в кофейне — утро, день, вечер; фон меняет настроение
+         ============================================================ -->
+    <section class="section day" id="day" data-time="morning" aria-labelledby="day-title">
+      <div class="day__sky day__sky--morning" aria-hidden="true"></div>
+      <div class="day__sky day__sky--day" aria-hidden="true"></div>
+      <div class="day__sky day__sky--evening" aria-hidden="true"></div>
+
+      <div class="container">
+        <header class="day__head reveal">
+          <div>
+            <p class="eyebrow day__eyebrow"><span class="eyebrow__num">07</span> Один день в кофейне</p>
+            <h2 class="display day__title" id="day-title">У нас всегда <em>своё время</em></h2>
+          </div>
+          <p class="day__note">Утро, день и вечер в «Тёплом часе» не похожи друг на друга: меняются свет, музыка и даже то, что хочется заказать. Выберите время — и посмотрите, что мы советуем взять именно тогда.</p>
+        </header>
+
+        <div class="day-tabs" role="tablist" aria-label="Время дня">
+          <button class="day-tab is-active" type="button" role="tab" id="day-tab-morning" aria-controls="day-panel-morning" aria-selected="true" tabindex="0" data-day="morning">
+            <span class="day-tab__name">Утро</span>
+            <span class="day-tab__time">08:00–12:00</span>
+          </button>
+          <button class="day-tab" type="button" role="tab" id="day-tab-day" aria-controls="day-panel-day" aria-selected="false" tabindex="-1" data-day="day">
+            <span class="day-tab__name">День</span>
+            <span class="day-tab__time">12:00–17:00</span>
+          </button>
+          <button class="day-tab" type="button" role="tab" id="day-tab-evening" aria-controls="day-panel-evening" aria-selected="false" tabindex="-1" data-day="evening">
+            <span class="day-tab__name">Вечер</span>
+            <span class="day-tab__time">17:00–22:00</span>
+          </button>
+        </div>
+
+        <div class="day-panels">
+          <!-- Утро -->
+          <article class="day-panel is-active" id="day-panel-morning" role="tabpanel" aria-labelledby="day-tab-morning" data-panel="morning">
+            <div class="day-panel__copy">
+              <p class="day-panel__range">08:00 — 12:00 · двери открыты</p>
+              <h3 class="display day-panel__title">Утро. <em>Пока город просыпается</em></h3>
+              <p class="day-panel__lead">В восемь утра мы включаем приглушённый свет и ставим в печь первую партию круассанов. В это время у нас тихо: слышно, как работает мельница и как за окном дворник скребёт тротуар. Хороший момент, чтобы выпить кофе стоя или сесть у окна с блокнотом.</p>
+              <h4 class="day-picks__title">Что взять в это время</h4>
+              <ul class="day-picks">
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Капучино</span><span class="day-pick__price">240&nbsp;₽</span></div>
+                  <p class="day-pick__why">Плотная пенка и мягкий вкус, чтобы окончательно проснуться. 250 мл.</p>
+                </li>
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Круассан с маслом</span><span class="day-pick__price">150&nbsp;₽</span></div>
+                  <p class="day-pick__why">Тёплый, хрустящий, только из печи — идеальная пара к первой чашке. 80 г.</p>
+                </li>
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Какао на молоке</span><span class="day-pick__price">220&nbsp;₽</span></div>
+                  <p class="day-pick__why">Для тех, кто сегодня без кофеина, но согреться всё равно хочется. 300 мл.</p>
+                </li>
+              </ul>
+            </div>
+            <div class="day-panel__art" aria-hidden="true">
+              <svg viewBox="0 0 420 520" focusable="false">
+                <defs>
+                  <linearGradient id="daySkyMorning" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#F2A77E"/>
+                    <stop offset=".55" stop-color="#F8D2B3"/>
+                    <stop offset="1" stop-color="#FBE8D6"/>
+                  </linearGradient>
+                  <clipPath id="dayArchMorning"><path d="M20 500 V190 A190 190 0 0 1 400 190 V500 Z"/></clipPath>
+                </defs>
+                <g clip-path="url(#dayArchMorning)">
+                  <rect width="420" height="520" fill="url(#daySkyMorning)"/>
+                  <circle cx="280" cy="300" r="96" fill="#FFE0B8" opacity=".5"/>
+                  <circle cx="280" cy="300" r="56" fill="#FF8B4A"/>
+                  <path d="M0 392 C 78 362 132 378 190 360 C 264 337 330 362 420 342 V520 H0 Z" fill="#E3A983" opacity=".85"/>
+                  <path d="M0 432 C 90 412 160 424 230 412 C 300 400 360 416 420 408 V520 H0 Z" fill="#C98A66" opacity=".72"/>
+                  <rect x="0" y="430" width="420" height="26" fill="#9E5F3F"/>
+                  <rect x="0" y="456" width="420" height="64" fill="#8A4F34"/>
+                  <g transform="translate(118 342)">
+                    <ellipse cx="52" cy="90" rx="60" ry="10" fill="#5C2F1C" opacity=".28"/>
+                    <path d="M14 30 H92 L84 82 Q82 94 68 94 H38 Q24 94 22 82 Z" fill="#FFF8EE" stroke="#7A4228" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M92 46 C 120 44 122 78 90 78" fill="none" stroke="#7A4228" stroke-width="5" stroke-linecap="round"/>
+                    <ellipse cx="53" cy="30" rx="39" ry="10" fill="#D9A06B"/>
+                    <g fill="none" stroke="#7A4228" stroke-width="4.5" stroke-linecap="round" opacity=".42">
+                      <path d="M40 12 C 33 2 44 -4 38 -12"/>
+                      <path d="M58 10 C 51 0 62 -6 56 -14"/>
+                      <path d="M74 13 C 67 3 78 -3 72 -11"/>
+                    </g>
+                  </g>
+                </g>
+                <path d="M20 500 V190 A190 190 0 0 1 400 190 V500 Z" fill="none" stroke="rgba(42,26,20,.26)" stroke-width="3"/>
+                <path d="M46 500 V190 A164 164 0 0 1 374 190" fill="none" stroke="#FFF8EE" stroke-opacity=".45" stroke-width="2"/>
+              </svg>
+            </div>
+          </article>
+
+          <!-- День -->
+          <article class="day-panel" id="day-panel-day" role="tabpanel" aria-labelledby="day-tab-day" data-panel="day">
+            <div class="day-panel__copy">
+              <p class="day-panel__range">12:00 — 17:00 · самый рабочий ритм</p>
+              <h3 class="display day-panel__title">День. <em>Час, чтобы выдохнуть</em></h3>
+              <p class="day-panel__lead">Днём кофейня живёт своим обычным ритмом: кто-то забегает за латте на вынос, кто-то остаётся поработать за столом у розетки. Мы не торопим и не включаем музыку громче разговора. Если хочется перекусить, на кухне есть сэндвичи, фокачча и чиабатта.</p>
+              <h4 class="day-picks__title">Что взять в это время</h4>
+              <ul class="day-picks">
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Флэт уайт</span><span class="day-pick__price">250&nbsp;₽</span></div>
+                  <p class="day-pick__why">Больше кофе, меньше молока — для ясной головы посреди рабочего дня. 220 мл.</p>
+                </li>
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Сэндвич с индейкой и грушей</span><span class="day-pick__price">290&nbsp;₽</span></div>
+                  <p class="day-pick__why">Сытный обед, после которого не хочется спать. 180 г.</p>
+                </li>
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Лимонад «Малина-базилик»</span><span class="day-pick__price">230&nbsp;₽</span></div>
+                  <p class="day-pick__why">Если хочется холодного, яркого и без кофеина. 400 мл.</p>
+                </li>
+              </ul>
+            </div>
+            <div class="day-panel__art" aria-hidden="true">
+              <svg viewBox="0 0 420 520" focusable="false">
+                <defs>
+                  <linearGradient id="daySkyDay" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#F3BC79"/>
+                    <stop offset=".55" stop-color="#F9DDB4"/>
+                    <stop offset="1" stop-color="#FFF2E0"/>
+                  </linearGradient>
+                  <clipPath id="dayArchDay"><path d="M20 500 V190 A190 190 0 0 1 400 190 V500 Z"/></clipPath>
+                </defs>
+                <g clip-path="url(#dayArchDay)">
+                  <rect width="420" height="520" fill="url(#daySkyDay)"/>
+                  <circle cx="292" cy="150" r="86" fill="#FFE3B0" opacity=".42"/>
+                  <circle cx="292" cy="150" r="48" fill="#FF9E4F"/>
+                  <g stroke="#FF9E4F" stroke-width="6" stroke-linecap="round" opacity=".7">
+                    <path d="M292 76 V58"/><path d="M292 242 V224"/><path d="M218 150 H200"/><path d="M384 150 H366"/>
+                    <path d="M240 98 L228 86"/><path d="M356 214 L344 202"/><path d="M344 98 L356 86"/><path d="M228 214 L240 202"/>
+                  </g>
+                  <g fill="#FFF9EF" opacity=".8">
+                    <ellipse cx="92" cy="142" rx="54" ry="19"/><ellipse cx="132" cy="128" rx="34" ry="17"/><ellipse cx="62" cy="130" rx="26" ry="14"/>
+                    <ellipse cx="336" cy="272" rx="46" ry="15" opacity=".55"/><ellipse cx="372" cy="260" rx="28" ry="13" opacity=".55"/>
+                  </g>
+                  <path d="M0 398 C 84 378 148 390 214 376 C 286 360 344 382 420 366 V520 H0 Z" fill="#DCA97E"/>
+                  <path d="M0 438 C 96 420 170 434 240 420 C 310 408 368 424 420 416 V520 H0 Z" fill="#BC845B" opacity=".85"/>
+                  <rect x="0" y="432" width="420" height="26" fill="#96603F"/>
+                  <rect x="0" y="458" width="420" height="62" fill="#7F4E34"/>
+                  <g transform="translate(110 298)">
+                    <ellipse cx="58" cy="138" rx="54" ry="10" fill="#5C2F1C" opacity=".25"/>
+                    <path d="M18 20 H98 L90 126 Q88 140 74 140 H42 Q28 140 26 126 Z" fill="#FFF8EE" fill-opacity=".78" stroke="#7A4228" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M25 72 H91 L86 124 Q84 134 72 134 H44 Q32 134 30 124 Z" fill="#C98A5A"/>
+                    <path d="M21 50 H95 L92 74 H24 Z" fill="#F3E3CE"/>
+                    <g fill="#FFF8EE" fill-opacity=".6" stroke="#C08B5F" stroke-width="3">
+                      <rect x="34" y="38" width="26" height="26" rx="6" transform="rotate(-12 47 51)"/>
+                      <rect x="62" y="30" width="24" height="24" rx="6" transform="rotate(14 74 42)"/>
+                      <rect x="48" y="62" width="22" height="22" rx="5" transform="rotate(8 59 73)"/>
+                    </g>
+                    <path d="M74 6 L88 86" fill="none" stroke="#D9531B" stroke-width="7" stroke-linecap="round"/>
+                    <ellipse cx="58" cy="20" rx="40" ry="10" fill="none" stroke="#7A4228" stroke-width="5"/>
+                  </g>
+                </g>
+                <path d="M20 500 V190 A190 190 0 0 1 400 190 V500 Z" fill="none" stroke="rgba(42,26,20,.26)" stroke-width="3"/>
+                <path d="M46 500 V190 A164 164 0 0 1 374 190" fill="none" stroke="#FFF8EE" stroke-opacity=".5" stroke-width="2"/>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Вечер -->
+          <article class="day-panel" id="day-panel-evening" role="tabpanel" aria-labelledby="day-tab-evening" data-panel="evening">
+            <div class="day-panel__copy">
+              <p class="day-panel__range">17:00 — 22:00 · лампы уже горят</p>
+              <h3 class="display day-panel__title">Вечер. <em>Когда можно никуда не спешить</em></h3>
+              <p class="day-panel__lead">К семи вечера город начинает выдыхать, а мы зажигаем лампы над стойкой. В это время хорошо садиться за большой стол компанией или устраиваться в кресле с книгой. Свет становится мягче, музыка — тише, и наконец находится время поговорить.</p>
+              <h4 class="day-picks__title">Что взять в это время</h4>
+              <ul class="day-picks">
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Раф «Медовый час»</span><span class="day-pick__price">340&nbsp;₽</span></div>
+                  <p class="day-pick__why">Хит недели: цветочный мёд, корица и щепотка соли. 350 мл.</p>
+                </li>
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Ромашковый чай с мёдом</span><span class="day-pick__price">210&nbsp;₽</span></div>
+                  <p class="day-pick__why">Если кофе уже поздно, а посидеть и поговорить хочется. 350 мл.</p>
+                </li>
+                <li class="day-pick">
+                  <div class="day-pick__row"><span class="day-pick__name">Медовик</span><span class="day-pick__price">260&nbsp;₽</span></div>
+                  <p class="day-pick__why">Мягкие медовые коржи и крем на сметане — не приторно, к вечернему чаю. 120 г.</p>
+                </li>
+              </ul>
+            </div>
+            <div class="day-panel__art" aria-hidden="true">
+              <svg viewBox="0 0 420 520" focusable="false">
+                <defs>
+                  <linearGradient id="daySkyEvening" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2A1729"/>
+                    <stop offset=".52" stop-color="#3B2029"/>
+                    <stop offset="1" stop-color="#62332C"/>
+                  </linearGradient>
+                  <clipPath id="dayArchEvening"><path d="M20 500 V190 A190 190 0 0 1 400 190 V500 Z"/></clipPath>
+                  <mask id="dayMoonMask">
+                    <rect x="200" y="90" width="180" height="160" fill="#fff"/>
+                    <circle cx="310" cy="150" r="38" fill="#000"/>
+                  </mask>
+                </defs>
+                <g clip-path="url(#dayArchEvening)">
+                  <rect width="420" height="520" fill="url(#daySkyEvening)"/>
+                  <circle cx="284" cy="166" r="72" fill="#FFD9A0" opacity=".12"/>
+                  <circle cx="284" cy="166" r="42" fill="#FFE6BE" mask="url(#dayMoonMask)"/>
+                  <g fill="#FFE6BE">
+                    <circle cx="72" cy="124" r="2.2" opacity=".75"/><circle cx="124" cy="86" r="1.6" opacity=".6"/>
+                    <circle cx="176" cy="148" r="2" opacity=".7"/><circle cx="372" cy="116" r="1.8" opacity=".6"/>
+                    <circle cx="96" cy="206" r="1.5" opacity=".5"/><circle cx="228" cy="84" r="1.7" opacity=".65"/>
+                    <circle cx="344" cy="212" r="1.4" opacity=".5"/>
+                  </g>
+                  <path d="M20 128 Q 130 188 230 134 T 420 144" fill="none" stroke="rgba(244,235,221,.22)" stroke-width="2"/>
+                  <g>
+                    <circle cx="58" cy="141" r="12" fill="#FFC978" opacity=".18"/><circle cx="58" cy="141" r="4" fill="#FFD79A"/>
+                    <circle cx="118" cy="159" r="12" fill="#FFC978" opacity=".18"/><circle cx="118" cy="159" r="4" fill="#FFD79A"/>
+                    <circle cx="180" cy="160" r="12" fill="#FFC978" opacity=".18"/><circle cx="180" cy="160" r="4" fill="#FFD79A"/>
+                    <circle cx="244" cy="141" r="12" fill="#FFC978" opacity=".18"/><circle cx="244" cy="141" r="4" fill="#FFD79A"/>
+                    <circle cx="306" cy="137" r="12" fill="#FFC978" opacity=".18"/><circle cx="306" cy="137" r="4" fill="#FFD79A"/>
+                    <circle cx="368" cy="140" r="12" fill="#FFC978" opacity=".18"/><circle cx="368" cy="140" r="4" fill="#FFD79A"/>
+                  </g>
+                  <path d="M0 402 C 84 382 148 398 214 382 C 286 364 344 386 420 370 V520 H0 Z" fill="#22131A"/>
+                  <path d="M0 444 C 96 426 170 440 240 426 C 310 414 368 430 420 422 V520 H0 Z" fill="#180D11"/>
+                  <rect x="0" y="436" width="420" height="24" fill="#2C1915"/>
+                  <rect x="0" y="460" width="420" height="60" fill="#1B0F0C"/>
+                  <circle cx="168" cy="398" r="92" fill="#FFB066" opacity=".18"/>
+                  <g transform="translate(118 346)">
+                    <ellipse cx="52" cy="90" rx="58" ry="10" fill="#000" opacity=".35"/>
+                    <path d="M14 30 H92 L84 82 Q82 94 68 94 H38 Q24 94 22 82 Z" fill="#F2DDC2" stroke="#160C09" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M92 46 C 120 44 122 78 90 78" fill="none" stroke="#160C09" stroke-width="5" stroke-linecap="round"/>
+                    <ellipse cx="53" cy="30" rx="39" ry="10" fill="#B9764A"/>
+                    <g fill="none" stroke="#FFE3BE" stroke-width="4.5" stroke-linecap="round" opacity=".7">
+                      <path d="M40 12 C 33 2 44 -4 38 -12"/>
+                      <path d="M58 10 C 51 0 62 -6 56 -14"/>
+                      <path d="M74 13 C 67 3 78 -3 72 -11"/>
+                    </g>
+                  </g>
+                </g>
+                <path d="M20 500 V190 A190 190 0 0 1 400 190 V500 Z" fill="none" stroke="rgba(244,235,221,.28)" stroke-width="3"/>
+                <path d="M46 500 V190 A164 164 0 0 1 374 190" fill="none" stroke="#FFE3BE" stroke-opacity=".2" stroke-width="2"/>
+              </svg>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         08. Подбери напиток — короткий тест из четырёх вопросов
+         ============================================================ -->
+    <section class="section quiz" id="quiz" aria-labelledby="quiz-title">
+      <div class="container quiz__layout">
+        <div class="quiz__copy reveal">
+          <p class="eyebrow eyebrow--dark"><span class="eyebrow__num">08</span> Подбери напиток</p>
+          <h2 class="display quiz__title" id="quiz-title">Не знаете, чего хочется? <em>Спросим четыре раза</em></h2>
+          <p class="quiz__lead">Иногда приходят за кофе, а уходят с матчей или облепиховым чаем — и это нормально. Ответьте на четыре простых вопроса, а мы подскажем напиток из меню. Ошибиться нельзя: это просто способ прислушаться к себе.</p>
+          <ul class="quiz__facts" aria-label="О тесте">
+            <li><strong>4</strong><span>вопроса</span></li>
+            <li><strong>~30</strong><span>секунд</span></li>
+            <li><strong>0</strong><span>правильных ответов</span></li>
+          </ul>
+        </div>
+
+        <div class="quiz__card reveal">
+          <div class="quiz__fallback">
+            <p>Тест работает с включённым JavaScript. Загляните в меню — там всё самое вкусное и без вопросов.</p>
+            <a class="btn btn--dark" href="#menu">Открыть меню</a>
+          </div>
+
+          <div class="quiz__body" data-quiz-body>
+            <div class="quiz__progress">
+              <span data-quiz-counter>Вопрос 1 из 4</span>
+              <span class="quiz__dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="quiz__bar" aria-hidden="true"><span data-quiz-bar></span></div>
+
+            <form class="quiz__form" data-quiz-form novalidate>
+              <fieldset class="quiz-q is-active" data-quiz-q="0">
+                <legend class="quiz-q__title">Как вы себя чувствуете прямо сейчас?</legend>
+                <div class="quiz-q__options">
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q1" value="a">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Просыпаюсь, нужна бодрость</span></span>
+                  </label>
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q1" value="b">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Хочу согреться и выдохнуть</span></span>
+                  </label>
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q1" value="c">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Хочется яркого и неожиданного</span></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="quiz-q" data-quiz-q="1">
+                <legend class="quiz-q__title">Какое молоко вам ближе?</legend>
+                <div class="quiz-q__options">
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q2" value="a">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Обычное — можно сливки</span></span>
+                  </label>
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q2" value="b">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Растительное — овсяное или миндальное</span></span>
+                  </label>
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q2" value="c">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Без молока или всё равно</span></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="quiz-q" data-quiz-q="2">
+                <legend class="quiz-q__title">Как насчёт сладкого?</legend>
+                <div class="quiz-q__options">
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q3" value="a">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Люблю сладкое</span></span>
+                  </label>
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q3" value="b">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Лучше без сахара</span></span>
+                  </label>
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q3" value="c">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Готов на неожиданные сочетания</span></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="quiz-q" data-quiz-q="3">
+                <legend class="quiz-q__title">Сколько у вас времени?</legend>
+                <div class="quiz-q__options">
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q4" value="a">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Минут пять — возьму с собой</span></span>
+                  </label>
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q4" value="b">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Минут двадцать — присяду</span></span>
+                  </label>
+                  <label class="quiz-opt">
+                    <input type="radio" name="quiz-q4" value="c">
+                    <span class="quiz-opt__box"><span class="quiz-opt__mark" aria-hidden="true"></span><span class="quiz-opt__text">Могу остаться на час</span></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="quiz__nav">
+                <button class="quiz__back" type="button" data-quiz-back hidden>Назад</button>
+                <button class="btn btn--dark quiz__next" type="button" data-quiz-next disabled>Дальше</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="quiz__result" data-quiz-result hidden>
+            <p class="quiz__result-kicker">Ваш напиток</p>
+            <h3 class="quiz__result-name" data-result-name tabindex="-1">Латте</h3>
+            <p class="quiz__result-desc" data-result-desc></p>
+            <p class="quiz__result-why" data-result-why></p>
+            <div class="quiz__result-meta">
+              <span data-result-meta></span>
+              <strong data-result-price></strong>
+            </div>
+            <div class="quiz__result-actions">
+              <a class="btn btn--dark" href="#menu">Открыть меню</a>
+              <button class="quiz__again" type="button" data-quiz-again>Пройти ещё раз</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         09. Мероприятия на неделе — три события, билеты-афиши
+         ============================================================ -->
+    <section class="section events" id="events" aria-labelledby="events-title">
+      <div class="container">
+        <header class="events__head reveal">
+          <div>
+            <p class="eyebrow eyebrow--light"><span class="eyebrow__num">09</span> Мероприятия на неделе</p>
+            <h2 class="display events__title" id="events-title">Повод задержаться <em>подольше</em></h2>
+          </div>
+          <p class="events__note">Каждую неделю в кофейне проходит что-то небольшое и тёплое: дегустация, настолки или урок латте-арта. Компания собирается за одним большим столом — от шести до двенадцати человек, так что познакомиться успевают все.</p>
+        </header>
+
+        <div class="events__grid">
+          <article class="event-card event-card--cream reveal">
+            <header class="event-card__top">
+              <span class="event-card__num">01</span>
+              <span class="event-card__when">Каждый четверг · 19:00</span>
+            </header>
+            <div class="event-card__body">
+              <p class="event-card__kind">Дегустация</p>
+              <h3 class="event-card__name">Дегустация зерна</h3>
+              <p class="event-card__text">Сравниваем четыре сорта из нашего меню: Бразилию, Эфиопию, Колумбию и Индонезию. Завариваем каждый двумя способами, пробуем без молока и с молоком, учимся называть вкус словами. Вести будет Ася, наш старший бариста и главный человек по зерну.</p>
+              <dl class="event-card__meta">
+                <div><dt>Длительность</dt><dd>60 минут</dd></div>
+                <div><dt>Участие</dt><dd>600&nbsp;₽</dd></div>
+                <div><dt>Мест</dt><dd>8 человек</dd></div>
+              </dl>
+            </div>
+            <footer class="event-card__foot">
+              <a class="btn event-card__btn" href="#booking" data-event="degustation">Забронировать место</a>
+              <span class="event-card__incl">в цену входят четыре чашки кофе и печенье</span>
+            </footer>
+          </article>
+
+          <article class="event-card event-card--orange reveal" style="--reveal-delay: 0.08s">
+            <header class="event-card__top">
+              <span class="event-card__num">02</span>
+              <span class="event-card__when">Каждая пятница · 19:30</span>
+            </header>
+            <div class="event-card__body">
+              <p class="event-card__kind">Настолки</p>
+              <h3 class="event-card__name">Вечер настолок</h3>
+              <p class="event-card__text">Приносите любимые коробки или выбирайте из нашей полки: «Каркассон», «Диксит», «Кодовые имена» и ещё десяток игр. Играем за большими столами, знакомимся с соседями и не следим за временем. Бариста подскажет правила, если игра новая.</p>
+              <dl class="event-card__meta">
+                <div><dt>Длительность</dt><dd>Сколько захотите</dd></div>
+                <div><dt>Участие</dt><dd>Бесплатно</dd></div>
+                <div><dt>Мест</dt><dd>12 человек, три стола</dd></div>
+              </dl>
+            </div>
+            <footer class="event-card__foot">
+              <a class="btn event-card__btn" href="#booking" data-event="games">Забронировать стол</a>
+              <span class="event-card__incl">платить нужно только за напитки и еду из меню</span>
+            </footer>
+          </article>
+
+          <article class="event-card event-card--dark reveal" style="--reveal-delay: 0.16s">
+            <header class="event-card__top">
+              <span class="event-card__num">03</span>
+              <span class="event-card__when">Каждая суббота · 12:00</span>
+            </header>
+            <div class="event-card__body">
+              <p class="event-card__kind">Мастер-класс</p>
+              <h3 class="event-card__name">Мастер-класс по латте-арту</h3>
+              <p class="event-card__text">Взбиваем молоко до гладкой пенки и учимся рисовать сердце, тюльпан и розетту. Марк показывает всё на профессиональной машине, а потом вы повторяете сами — столько раз, сколько понадобится. Уходите с тремя чашками: две тренировочные и одна — ваша, с рисунком.</p>
+              <dl class="event-card__meta">
+                <div><dt>Длительность</dt><dd>90 минут</dd></div>
+                <div><dt>Участие</dt><dd>1200&nbsp;₽</dd></div>
+                <div><dt>Мест</dt><dd>6 человек</dd></div>
+              </dl>
+            </div>
+            <footer class="event-card__foot">
+              <a class="btn event-card__btn" href="#booking" data-event="latte">Записаться на мастер-класс</a>
+              <span class="event-card__incl">молоко, кофе и фартук уже включены</span>
+            </footer>
+          </article>
+        </div>
+
+        <p class="events__foot reveal">Записаться можно через форму брони: выберите повод — и мы поймём, что вы идёте на мероприятие. В настоящей кофейне место подтверждал бы бариста; здесь форма работает в демо-режиме и ничего не отправляет.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         10. Атмосфера — восемь локальных фотографий со свободной лицензией
+         ============================================================ -->
+    <section class="section atmosphere" id="atmosphere" aria-labelledby="atmosphere-title">
+      <div class="container">
+        <header class="atmosphere__head reveal">
+          <div>
+            <p class="eyebrow eyebrow--dark"><span class="eyebrow__num">10</span> Атмосфера</p>
+            <h2 class="display atmosphere__title" id="atmosphere-title">Загляните внутрь. <em>Останьтесь на час</em></h2>
+          </div>
+          <p class="atmosphere__note">Тёплый свет, деревянные столы, чашка, которую не торопятся унести. Мы собрали восемь кадров о том, каким должен быть «Тёплый час»: спокойным утром, уютным вечером и всегда — немного своим.</p>
+        </header>
+
+        <div class="atmosphere__grid">
+          <figure class="photo-card photo-card--01 reveal">
+            <img src="assets/images/atmosphere-01.webp" width="1400" height="1050" loading="lazy" decoding="async" alt="Уютный зал кафе с деревянными столами и тёплыми гирляндами на стене">
+            <span class="photo-card__num" aria-hidden="true">01</span>
+            <figcaption><strong>Вечерний свет</strong><span>Когда ламп становится больше, чем солнца</span></figcaption>
+          </figure>
+          <figure class="photo-card photo-card--02 reveal" style="--reveal-delay: 0.06s">
+            <img src="assets/images/atmosphere-02.webp" width="1400" height="935" loading="lazy" decoding="async" alt="Бариста вливает молоко в чашку и рисует латте-арт">
+            <span class="photo-card__num" aria-hidden="true">02</span>
+            <figcaption><strong>Точное движение</strong><span>Молоко ложится в пенку тонкой линией</span></figcaption>
+          </figure>
+          <figure class="photo-card photo-card--03 reveal">
+            <img src="assets/images/atmosphere-03.webp" width="1400" height="1050" loading="lazy" decoding="async" alt="Небольшая светлая кофейня с деревянной стойкой и мягким светом">
+            <span class="photo-card__num" aria-hidden="true">03</span>
+            <figcaption><strong>Столик у стойки</strong><span>Можно наблюдать, как рождается заказ</span></figcaption>
+          </figure>
+          <figure class="photo-card photo-card--04 reveal" style="--reveal-delay: 0.06s">
+            <img src="assets/images/atmosphere-04.webp" width="1400" height="932" loading="lazy" decoding="async" alt="Рука подаёт небольшую чашку кофе с рисунком на молочной пенке">
+            <span class="photo-card__num" aria-hidden="true">04</span>
+            <figcaption><strong>Ваш латте</strong><span>Тот самый момент — перед первым глотком</span></figcaption>
+          </figure>
+          <figure class="photo-card photo-card--05 reveal" style="--reveal-delay: 0.12s">
+            <img src="assets/images/atmosphere-05.webp" width="1400" height="1050" loading="lazy" decoding="async" alt="Деревянная стойка и кресла у большого окна в тёмной кофейне">
+            <span class="photo-card__num" aria-hidden="true">05</span>
+            <figcaption><strong>Место у окна</strong><span>Для разговора вполголоса и паузы между делами</span></figcaption>
+          </figure>
+          <figure class="photo-card photo-card--06 reveal">
+            <img src="assets/images/atmosphere-06.webp" width="1400" height="2097" loading="lazy" decoding="async" alt="Круглые столы и стулья у широких окон городской кофейни">
+            <span class="photo-card__num" aria-hidden="true">06</span>
+            <figcaption><strong>Утро в зале</strong><span>Свет приходит раньше первых гостей</span></figcaption>
+          </figure>
+          <figure class="photo-card photo-card--07 reveal" style="--reveal-delay: 0.06s">
+            <img src="assets/images/atmosphere-07.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="Чашка капучино на блюдце с маленьким печеньем">
+            <span class="photo-card__num" aria-hidden="true">07</span>
+            <figcaption><strong>Простая радость</strong><span>Чашка, блюдце и ничего лишнего</span></figcaption>
+          </figure>
+          <figure class="photo-card photo-card--08 reveal" style="--reveal-delay: 0.12s">
+            <img src="assets/images/atmosphere-08.webp" width="1400" height="788" loading="lazy" decoding="async" alt="Зелёный матча-латте с белым рисунком на поверхности">
+            <span class="photo-card__num" aria-hidden="true">08</span>
+            <figcaption><strong>Зелёный перерыв</strong><span>Матча — когда хочется другого ритма</span></figcaption>
+          </figure>
+        </div>
+
+        <div class="atmosphere__foot reveal">
+          <p>Фотографии — атмосферные референсы из Wikimedia Commons, а не снимки реального помещения «Тёплого часа». Авторы, исходные кадры и лицензии перечислены отдельно.</p>
+          <a class="text-link text-link--ink" href="sources.html">Источники и лицензии <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         11. Команда — вымышленные бариста и иллюстрированные портреты
+         ============================================================ -->
+    <section class="section team" id="team" aria-labelledby="team-title">
+      <div class="container">
+        <header class="team__head reveal">
+          <div>
+            <p class="eyebrow eyebrow--light"><span class="eyebrow__num">11</span> Команда</p>
+            <h2 class="display team__title" id="team-title">Три человека <em>за стойкой</em></h2>
+          </div>
+          <p class="team__note">Бариста запоминает не только заказ, но и маленькие детали: кто любит чашку погорячее, кто всегда садится у окна, а кому важно успеть к первой паре. Познакомьтесь с нашей командой до визита.</p>
+        </header>
+
+        <div class="team__grid">
+          <article class="person-card reveal">
+            <div class="person-card__portrait person-card__portrait--asya" aria-hidden="true">
+              <svg viewBox="0 0 420 390" focusable="false">
+                <defs>
+                  <linearGradient id="asyaBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F2C49D"/><stop offset="1" stop-color="#D87948"/></linearGradient>
+                  <linearGradient id="asyaApron" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3A241C"/><stop offset="1" stop-color="#1D100C"/></linearGradient>
+                </defs>
+                <rect width="420" height="390" rx="24" fill="url(#asyaBg)"/>
+                <circle cx="332" cy="64" r="92" fill="#FFE6C8" opacity=".24"/>
+                <path d="M-20 310 C 98 252 294 282 448 208 V410 H-20 Z" fill="#B95E38" opacity=".28"/>
+                <g fill="none" stroke="#FFF0DC" stroke-width="2" opacity=".38">
+                  <circle cx="54" cy="66" r="22"/><circle cx="54" cy="66" r="32"/>
+                  <path d="M27 66 H5 M81 66 H103 M54 39 V17 M54 93 V115"/>
+                </g>
+                <path d="M105 390 C108 313 138 282 186 270 H244 C294 282 321 318 324 390 Z" fill="url(#asyaApron)"/>
+                <path d="M165 282 L180 260 H249 L266 282 L244 316 H186 Z" fill="#F3E5D4"/>
+                <path d="M188 226 H242 V279 Q216 296 188 278 Z" fill="#D99871"/>
+                <path d="M140 126 Q139 58 214 51 Q287 57 287 129 L277 206 Q264 253 214 259 Q162 252 149 205 Z" fill="#E8AE87"/>
+                <path d="M139 163 Q116 99 153 63 Q184 29 234 44 Q283 41 300 91 Q310 131 282 174 L270 129 Q251 122 240 89 Q210 126 153 127 L153 174 Z" fill="#3C241C"/>
+                <path d="M147 147 Q132 138 131 158 Q132 180 151 181 M280 147 Q297 138 296 160 Q294 180 277 181" fill="#E8AE87"/>
+                <g fill="#392219">
+                  <ellipse cx="181" cy="159" rx="4.5" ry="5.5"/><ellipse cx="246" cy="159" rx="4.5" ry="5.5"/>
+                </g>
+                <g fill="none" stroke="#6D3D2B" stroke-width="4" stroke-linecap="round">
+                  <path d="M169 142 Q181 135 194 142 M232 142 Q246 135 258 143"/>
+                  <path d="M215 159 L208 187 Q215 192 224 187"/>
+                  <path d="M190 210 Q214 225 239 208"/>
+                </g>
+                <path d="M192 211 Q214 220 237 209 Q215 236 192 211" fill="#FFF3E5"/>
+                <circle cx="164" cy="189" r="13" fill="#D98669" opacity=".32"/><circle cx="259" cy="189" r="13" fill="#D98669" opacity=".32"/>
+                <g fill="none" stroke="#C98A4B" stroke-width="4">
+                  <path d="M153 275 L169 342 M276 275 L260 342"/>
+                </g>
+                <rect x="177" y="321" width="76" height="43" rx="8" fill="#F0DEC8"/>
+                <path d="M193 343 H237" stroke="#B8683E" stroke-width="4" stroke-linecap="round"/>
+                <g transform="translate(302 272)">
+                  <path d="M0 20 H54 L48 73 Q46 82 36 82 H18 Q8 82 6 73 Z" fill="#F8EBDD" stroke="#6E3E2B" stroke-width="4"/>
+                  <path d="M54 32 Q77 30 71 52 Q67 64 51 62" fill="none" stroke="#6E3E2B" stroke-width="4"/>
+                  <ellipse cx="27" cy="20" rx="27" ry="7" fill="#A8643F"/>
+                </g>
+              </svg>
+            </div>
+            <div class="person-card__body">
+              <p class="person-card__role">Старший бариста · зерно и дегустации</p>
+              <h3 class="person-card__name">Ася Воронова</h3>
+              <p class="person-card__bio">Отвечает за закупку зерна и первый эспрессо каждого утра. Любит объяснять вкус без сложных слов: вместо «терпкость» скажет «как крепкий чай», а новый сорт предложит сначала просто понюхать.</p>
+              <div class="person-card__fav">
+                <span>Её чашка</span>
+                <strong>Флэт уайт · 250&nbsp;₽</strong>
+                <p>«Пьёшь медленно, а кофе всё равно остаётся главным».</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="person-card reveal" style="--reveal-delay: 0.08s">
+            <div class="person-card__portrait person-card__portrait--mark" aria-hidden="true">
+              <svg viewBox="0 0 420 390" focusable="false">
+                <defs>
+                  <linearGradient id="markBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#D9B2A1"/><stop offset="1" stop-color="#8B5A54"/></linearGradient>
+                  <linearGradient id="markShirt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#263A35"/><stop offset="1" stop-color="#14231F"/></linearGradient>
+                </defs>
+                <rect width="420" height="390" rx="24" fill="url(#markBg)"/>
+                <path d="M-40 90 L450 -30 V88 L-40 208 Z" fill="#FFE8D2" opacity=".12"/>
+                <circle cx="80" cy="70" r="96" fill="#FFD4AE" opacity=".16"/>
+                <g fill="none" stroke="#FBE7D6" stroke-width="2" opacity=".3">
+                  <path d="M330 32 Q360 62 330 92 Q300 122 330 152"/><path d="M350 32 Q380 62 350 92 Q320 122 350 152"/>
+                </g>
+                <path d="M88 390 C96 312 132 282 181 270 H248 C299 281 334 318 341 390 Z" fill="url(#markShirt)"/>
+                <path d="M174 278 L186 257 H247 L262 279 L241 316 H193 Z" fill="#E8D8C7"/>
+                <path d="M188 222 H244 V276 Q217 296 188 276 Z" fill="#C78561"/>
+                <path d="M143 124 Q141 62 213 52 Q282 58 285 126 L278 204 Q264 249 215 258 Q167 250 151 204 Z" fill="#DDA17B"/>
+                <path d="M145 149 Q122 104 145 71 Q168 33 214 41 Q265 28 291 71 Q309 107 282 151 L275 115 Q235 116 212 80 Q185 111 151 115 Z" fill="#211713"/>
+                <path d="M149 146 Q131 139 133 161 Q136 180 153 181 M280 146 Q296 139 295 160 Q292 181 278 181" fill="#DDA17B"/>
+                <g fill="#302019"><ellipse cx="181" cy="158" rx="4.5" ry="5.5"/><ellipse cx="247" cy="158" rx="4.5" ry="5.5"/></g>
+                <g fill="none" stroke="#6D4030" stroke-width="4" stroke-linecap="round">
+                  <path d="M168 141 Q181 135 194 142 M234 142 Q247 135 259 142"/>
+                  <path d="M215 158 L209 186 Q215 191 224 186"/>
+                  <path d="M192 211 Q215 222 239 209"/>
+                </g>
+                <path d="M186 200 Q215 224 244 200 Q245 246 216 250 Q185 243 186 200" fill="#503126" opacity=".85"/>
+                <path d="M195 210 Q216 219 237 209 Q216 230 195 210" fill="#FFF0DF"/>
+                <circle cx="165" cy="187" r="12" fill="#C97B64" opacity=".28"/><circle cx="260" cy="187" r="12" fill="#C97B64" opacity=".28"/>
+                <path d="M155 279 L172 348 M274 279 L258 348" fill="none" stroke="#C98A4B" stroke-width="4"/>
+                <rect x="177" y="322" width="78" height="43" rx="8" fill="#F0DEC8"/>
+                <path d="M193 343 H239" stroke="#557168" stroke-width="4" stroke-linecap="round"/>
+                <g transform="translate(54 281)">
+                  <path d="M8 14 H68 L61 66 Q59 76 48 76 H28 Q17 76 15 66 Z" fill="#F4EBDD" stroke="#24332F" stroke-width="4"/>
+                  <ellipse cx="38" cy="14" rx="30" ry="8" fill="#B97B51"/>
+                  <path d="M23 13 Q38 -3 53 13 Q38 29 23 13" fill="#F8EBDD"/>
+                  <path d="M38 2 V24" stroke="#B97B51" stroke-width="3"/>
+                </g>
+              </svg>
+            </div>
+            <div class="person-card__body">
+              <p class="person-card__role">Бариста · латте-арт и мастер-классы</p>
+              <h3 class="person-card__name">Марк Лебедев</h3>
+              <p class="person-card__bio">Может десять раз подряд нарисовать тюльпан, но гораздо больше любит смотреть, как это получается у гостя в первый раз. На его занятиях не ругают за кривое сердце — сначала учатся чувствовать молоко.</p>
+              <div class="person-card__fav">
+                <span>Его чашка</span>
+                <strong>Раф «Медовый час» · 340&nbsp;₽</strong>
+                <p>«Сладковат, зато пенка рисунок держит отлично».</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="person-card reveal" style="--reveal-delay: 0.16s">
+            <div class="person-card__portrait person-card__portrait--lena" aria-hidden="true">
+              <svg viewBox="0 0 420 390" focusable="false">
+                <defs>
+                  <linearGradient id="lenaBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EBD5AA"/><stop offset="1" stop-color="#B8A66A"/></linearGradient>
+                  <linearGradient id="lenaApron" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6B3327"/><stop offset="1" stop-color="#341B16"/></linearGradient>
+                </defs>
+                <rect width="420" height="390" rx="24" fill="url(#lenaBg)"/>
+                <circle cx="338" cy="76" r="110" fill="#FFF2D3" opacity=".22"/>
+                <path d="M-30 332 Q92 246 210 302 T450 276 V410 H-30 Z" fill="#857843" opacity=".25"/>
+                <g fill="#FFF3D7" opacity=".4"><circle cx="62" cy="58" r="5"/><circle cx="87" cy="78" r="3"/><circle cx="45" cy="96" r="3.5"/><circle cx="104" cy="43" r="2.5"/></g>
+                <path d="M92 390 C98 315 135 281 183 270 H246 C296 281 330 319 338 390 Z" fill="url(#lenaApron)"/>
+                <path d="M168 281 L184 259 H247 L264 281 L241 316 H190 Z" fill="#F1DFC8"/>
+                <path d="M188 224 H243 V277 Q215 295 188 276 Z" fill="#D49B77"/>
+                <path d="M143 125 Q140 61 212 52 Q282 58 286 128 L277 205 Q263 250 214 258 Q165 251 151 205 Z" fill="#E6B28C"/>
+                <path d="M144 172 Q117 126 136 82 Q153 39 205 40 Q265 27 293 76 Q318 125 283 177 L277 129 Q259 117 250 85 Q212 118 153 119 L152 174 Z" fill="#7C4A2D"/>
+                <path d="M139 114 Q116 176 142 237 L163 213 L151 133 Z" fill="#7C4A2D"/>
+                <path d="M287 110 Q309 169 281 234 L263 211 L276 129 Z" fill="#7C4A2D"/>
+                <path d="M149 148 Q132 140 132 161 Q134 181 152 182 M280 147 Q296 139 295 160 Q292 180 277 181" fill="#E6B28C"/>
+                <g fill="#432A1D"><ellipse cx="181" cy="159" rx="4.5" ry="5.5"/><ellipse cx="246" cy="159" rx="4.5" ry="5.5"/></g>
+                <g fill="none" stroke="#754831" stroke-width="4" stroke-linecap="round">
+                  <path d="M168 142 Q181 135 194 142 M232 142 Q246 135 258 142"/>
+                  <path d="M215 159 L209 187 Q215 191 223 187"/>
+                  <path d="M190 209 Q214 226 240 208"/>
+                </g>
+                <path d="M193 211 Q215 221 237 209 Q215 235 193 211" fill="#FFF4E6"/>
+                <circle cx="165" cy="190" r="13" fill="#D58970" opacity=".3"/><circle cx="260" cy="190" r="13" fill="#D58970" opacity=".3"/>
+                <g fill="#7C4A2D" opacity=".65"><circle cx="176" cy="184" r="1.4"/><circle cx="184" cy="187" r="1.2"/><circle cx="246" cy="186" r="1.3"/><circle cx="254" cy="183" r="1.2"/></g>
+                <path d="M155 277 L172 346 M274 277 L258 346" fill="none" stroke="#E0B46E" stroke-width="4"/>
+                <rect x="177" y="322" width="78" height="43" rx="8" fill="#F0DEC8"/>
+                <path d="M193 343 H239" stroke="#A46540" stroke-width="4" stroke-linecap="round"/>
+                <g transform="translate(298 288)">
+                  <ellipse cx="38" cy="72" rx="54" ry="12" fill="#6F5D34" opacity=".28"/>
+                  <path d="M0 58 Q6 22 38 18 Q70 22 76 58 Z" fill="#D5924E" stroke="#74442A" stroke-width="4"/>
+                  <path d="M14 35 L24 54 M32 24 L40 50 M52 26 L58 52" stroke="#F2C482" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M-5 60 H81" stroke="#F8EBDD" stroke-width="7" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <div class="person-card__body">
+              <p class="person-card__role">Бариста и кондитер · чай и витрина</p>
+              <h3 class="person-card__name">Лена Орлова</h3>
+              <p class="person-card__bio">Печёт печенье по утрам и следит, чтобы медовик не был приторным. Если гость долго смотрит на витрину, Лена не советует самое дорогое — сначала спрашивает, к чаю он выбирает десерт или к капучино.</p>
+              <div class="person-card__fav">
+                <span>Её чашка</span>
+                <strong>Облепиховый чай · 250&nbsp;₽</strong>
+                <p>«Кислинка будит не хуже кофе, а мёд пахнет летом».</p>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="team__foot reveal">Это команда концептуальной кофейни: имена и биографии вымышлены, портреты нарисованы специально для страницы, а не являются фотографиями реальных людей.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         12. Частые вопросы — нативный и доступный аккордеон
+         ============================================================ -->
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="container faq__layout">
+        <div class="faq__intro reveal">
+          <p class="eyebrow eyebrow--dark"><span class="eyebrow__num">12</span> Частые вопросы</p>
+          <h2 class="display faq__title" id="faq-title">Перед первым <em>визитом</em></h2>
+          <p class="faq__lead">Собрали то, о чём чаще всего спрашивают у стойки. Если ответа здесь нет, просто спросите бариста — подсказать зерно, подогреть чашку или найти розетку мы всегда рады.</p>
+          <div class="faq__help">
+            <span class="faq__help-icon" aria-hidden="true">?</span>
+            <div><strong>Остался вопрос?</strong><p>Загляните в форму брони и выберите «Другой повод».</p></div>
+            <a class="text-link text-link--ink" href="#booking">К форме <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+
+        <div class="faq__list reveal">
+          <details class="faq-item" open>
+            <summary><span class="faq-item__num">01</span><span class="faq-item__question">Можно ли прийти поработать с ноутбуком?</span><span class="faq-item__toggle" aria-hidden="true"></span></summary>
+            <div class="faq-item__answer"><p>Да. У окон и вдоль стены есть розетки, Wi-Fi бесплатный, а пароль лежит на стойке. Мы не ограничиваем время за столом, но в самые занятые часы можем попросить большую компанию потесниться — обычно все относятся к этому с пониманием.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="faq-item__num">02</span><span class="faq-item__question">Какое молоко вы используете и что делать при аллергии?</span><span class="faq-item__toggle" aria-hidden="true"></span></summary>
+            <div class="faq-item__answer"><p>Есть обычное, топлёное, безлактозное, овсяное и миндальное молоко. Доплаты указаны в конструкторе: растительное стоит на 40–50 ₽ больше, безлактозное — на 30 ₽. Об аллергии обязательно скажите бариста: на общей кухне есть орехи, глютен и молочные продукты, поэтому следы ингредиентов исключить нельзя.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="faq-item__num">03</span><span class="faq-item__question">Можно ли прийти с собакой?</span><span class="faq-item__toggle" aria-hidden="true"></span></summary>
+            <div class="faq-item__answer"><p>Да, если питомец спокойно чувствует себя среди людей и других собак. Мы предложим миску с водой и поможем найти место не на проходе. Пожалуйста, держите собаку рядом со своим столом и не сажайте её на кресла — следующим гостям может быть некомфортно.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="faq-item__num">04</span><span class="faq-item__question">Нужно ли бронировать стол заранее?</span><span class="faq-item__toggle" aria-hidden="true"></span></summary>
+            <div class="faq-item__answer"><p>Для одной чашки — необязательно: почти всегда найдётся свободное место. На вечер пятницы, субботу и мероприятия лучше забронировать. Для компании от пяти человек бронь особенно полезна: мы заранее сдвинем столы и не будем рассадивать вас по разным углам.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="faq-item__num">05</span><span class="faq-item__question">Что заказать, если я не пью кофе?</span><span class="faq-item__toggle" aria-hidden="true"></span></summary>
+            <div class="faq-item__answer"><p>Выбор большой: какао, облепиховый чай, иван-чай с малиной, ромашка с мёдом, зелёный чай и домашние лимонады. Учтите, что матча и чай тоже содержат кофеин. Если нужен совсем безкофеиновый вариант, подойдут иван-чай, ромашковый чай, какао или лимонад «Малина-базилик».</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="faq-item__num">06</span><span class="faq-item__question">Можно ли купить ваше зерно домой?</span><span class="faq-item__toggle" aria-hidden="true"></span></summary>
+            <div class="faq-item__answer"><p>Да, все четыре сорта упаковываем в пакеты по 250 г за 690 ₽. Подскажите, как готовите кофе дома, — смелем под эспрессо, фильтр, френч-пресс или турку. Если есть своя ручная мельница, лучше взять зерно целиком: так аромат сохранится дольше.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="faq-item__num">07</span><span class="faq-item__question">Что делать, если напиток не понравился?</span><span class="faq-item__toggle" aria-hidden="true"></span></summary>
+            <div class="faq-item__answer"><p>Скажите нам сразу, пока чашка ещё на столе. Слишком горький эспрессо, недостаточно горячее молоко или не тот сироп — это повод приготовить напиток заново, а не стесняться. Если сорт просто не подошёл по вкусу, поможем выбрать другой в следующий раз.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="faq-item__num">08</span><span class="faq-item__question">Можно ли провести у вас небольшую встречу?</span><span class="faq-item__toggle" aria-hidden="true"></span></summary>
+            <div class="faq-item__answer"><p>Да, для встреч до двенадцати человек подойдёт большой стол: книжный клуб, планёрка, день рождения или вечер настолок. Опишите формат в комментарии к брони. Отдельного зала нет, поэтому громкие игры и поздравления лучше планировать после 18:00, когда общий ритм кофейни спокойнее.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         13. Бронь столика — локальная валидация, данные не отправляются
+         ============================================================ -->
+    <section class="section booking" id="booking" aria-labelledby="booking-title">
+      <div class="container booking__layout">
+        <div class="booking__copy reveal">
+          <p class="eyebrow eyebrow--light"><span class="eyebrow__num">13</span> Бронь столика</p>
+          <h2 class="display booking__title" id="booking-title">Оставьте час. <em>Мы оставим стол</em></h2>
+          <p class="booking__lead">Для первого капучино бронь не нужна, а вот для встречи друзей, дегустации или мастер-класса место лучше выбрать заранее. Заполните несколько полей — и посмотрите, как будет выглядеть ваша заявка.</p>
+
+          <div class="booking__demo" role="note">
+            <span class="booking__demo-badge">Демо</span>
+            <div>
+              <strong>Ничего не отправляем</strong>
+              <p>Форма только проверяет введённые данные в браузере. Она не создаёт настоящую бронь, не сохраняет имя или телефон и не связывается с кофейней.</p>
+            </div>
+          </div>
+
+          <ol class="booking__steps">
+            <li><span>01</span><div><strong>Выберите повод</strong><p>Столик на час, событие из афиши или своя небольшая встреча.</p></div></li>
+            <li><span>02</span><div><strong>Укажите день и компанию</strong><p>Так мы поймём, какой стол показать в демонстрационной заявке.</p></div></li>
+            <li><span>03</span><div><strong>Проверьте всё на экране</strong><p>После отправки вы увидите сводку — без звонка, SMS и передачи данных.</p></div></li>
+          </ol>
+        </div>
+
+        <div class="booking__card reveal">
+          <form class="booking-form" id="booking-form" data-booking-form novalidate>
+            <div class="booking-form__head">
+              <div><p class="booking-form__kicker">Заявка на столик</p><h3>Когда вас ждать?</h3></div>
+              <span class="booking-form__mark" aria-hidden="true">60′</span>
+            </div>
+            <noscript><p class="booking-form__noscript">Для проверки формы нужен JavaScript. Без него кнопка ничего не отправляет.</p></noscript>
+
+            <div class="booking-form__grid booking-form__grid--two">
+              <div class="field" data-field="name">
+                <label for="booking-name">Ваше имя <span aria-hidden="true">*</span></label>
+                <input id="booking-name" name="name" type="text" autocomplete="name" placeholder="Например, Саша" minlength="2" maxlength="60" required aria-describedby="booking-name-error">
+                <span class="field__error" id="booking-name-error" data-error-for="name"></span>
+              </div>
+              <div class="field" data-field="phone">
+                <label for="booking-phone">Телефон <span aria-hidden="true">*</span></label>
+                <input id="booking-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 900 123-45-67" maxlength="24" required aria-describedby="booking-phone-error">
+                <span class="field__error" id="booking-phone-error" data-error-for="phone"></span>
+              </div>
+            </div>
+
+            <div class="field" data-field="occasion">
+              <label for="booking-occasion">Повод</label>
+              <div class="field__select">
+                <select id="booking-occasion" name="occasion">
+                  <option value="table">Просто столик</option>
+                  <option value="degustation">Дегустация зерна</option>
+                  <option value="games">Вечер настолок</option>
+                  <option value="latte">Мастер-класс по латте-арту</option>
+                  <option value="event">Своя встреча</option>
+                  <option value="other">Другой повод</option>
+                </select>
+                <span aria-hidden="true">⌄</span>
+              </div>
+              <span class="field__hint" data-occasion-hint>Можно просто прийти вдвоём выпить кофе.</span>
+            </div>
+
+            <div class="booking-form__grid booking-form__grid--three">
+              <div class="field" data-field="date">
+                <label for="booking-date">Дата <span aria-hidden="true">*</span></label>
+                <input id="booking-date" name="date" type="date" required aria-describedby="booking-date-error booking-date-hint">
+                <span class="field__hint" id="booking-date-hint">Не раньше сегодняшнего дня.</span>
+                <span class="field__error" id="booking-date-error" data-error-for="date"></span>
+              </div>
+              <div class="field" data-field="time">
+                <label for="booking-time">Время <span aria-hidden="true">*</span></label>
+                <div class="field__select">
+                  <select id="booking-time" name="time" required aria-describedby="booking-time-error">
+                    <option value="">Выберите</option>
+                    <option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option>
+                    <option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option>
+                    <option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option>
+                    <option>19:30</option><option>20:00</option><option>21:00</option>
+                  </select>
+                  <span aria-hidden="true">⌄</span>
+                </div>
+                <span class="field__error" id="booking-time-error" data-error-for="time"></span>
+              </div>
+              <div class="field" data-field="guests">
+                <label for="booking-guests">Гости <span aria-hidden="true">*</span></label>
+                <div class="field__select">
+                  <select id="booking-guests" name="guests" required aria-describedby="booking-guests-error">
+                    <option value="">Сколько?</option>
+                    <option value="1">1 человек</option><option value="2">2 человека</option><option value="3">3 человека</option>
+                    <option value="4">4 человека</option><option value="5">5 человек</option><option value="6">6 человек</option>
+                    <option value="7">7 человек</option><option value="8">8 человек</option><option value="9-12">9–12 · встреча</option>
+                  </select>
+                  <span aria-hidden="true">⌄</span>
+                </div>
+                <span class="field__error" id="booking-guests-error" data-error-for="guests"></span>
+              </div>
+            </div>
+
+            <div class="field" data-field="comment">
+              <div class="field__label-row"><label for="booking-comment">Комментарий <span>необязательно</span></label><span data-comment-count>0 / 300</span></div>
+              <textarea id="booking-comment" name="comment" rows="3" maxlength="300" placeholder="Например, нужен стол у окна или место для коляски" aria-describedby="booking-comment-hint"></textarea>
+              <span class="field__hint" id="booking-comment-hint">Не пишите сюда данные, которые не хотели бы оставить на экране.</span>
+            </div>
+
+            <div class="booking-form__submit">
+              <button class="btn btn--dark" type="button" data-booking-submit>Проверить заявку <span aria-hidden="true">→</span></button>
+              <p><strong>Демо-режим.</strong> Нажимая кнопку, вы только увидите сводку. Данные останутся в этой вкладке и исчезнут при обновлении.</p>
+            </div>
+          </form>
+
+          <div class="booking-success" data-booking-success hidden>
+            <span class="booking-success__icon" aria-hidden="true">✓</span>
+            <p class="booking-success__kicker">Демо-заявка готова</p>
+            <h3 tabindex="-1" data-booking-success-title>Всё заполнено, <span data-success-name></span>!</h3>
+            <p class="booking-success__lead">Так выглядела бы ваша заявка. Проверьте детали — настоящая бронь при этом не создаётся.</p>
+            <dl class="booking-success__summary">
+              <div><dt>Повод</dt><dd data-success-occasion></dd></div>
+              <div><dt>Дата</dt><dd data-success-date></dd></div>
+              <div><dt>Время</dt><dd data-success-time></dd></div>
+              <div><dt>Компания</dt><dd data-success-guests></dd></div>
+              <div class="booking-success__wide"><dt>Телефон</dt><dd data-success-phone></dd></div>
+              <div class="booking-success__wide" data-success-comment-row hidden><dt>Комментарий</dt><dd data-success-comment></dd></div>
+            </dl>
+            <div class="booking-success__note"><strong>Ничего не отправлено.</strong> Имя, телефон и остальные поля видны только на этом экране и не сохраняются.</div>
+            <button class="btn btn--dark" type="button" data-booking-again>Заполнить снова</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__top">
+        <div class="site-footer__brand">
+          <a class="footer-brand" href="#main" aria-label="Тёплый час — к первому экрану">
+            <span class="footer-brand__mark" aria-hidden="true">60′</span>
+            <span>тёплый час</span>
+          </a>
+          <p>Место, где один час кофе длится ровно столько, сколько вам нужно.</p>
+          <span class="site-footer__concept">Концептуальный проект</span>
+        </div>
+
+        <nav class="site-footer__nav" aria-label="Навигация в подвале">
+          <p class="site-footer__label">По странице</p>
+          <a href="#about">О кофейне</a><a href="#menu">Меню</a><a href="#builder">Конструктор</a>
+          <a href="#events">Мероприятия</a><a href="#team">Команда</a><a href="#faq">Вопросы</a>
+        </nav>
+
+        <div class="site-footer__visit">
+          <p class="site-footer__label">Как нас найти</p>
+          <address>Санкт-Петербург,<br>Тихая улица, 12 <span>(выдуманный адрес)</span></address>
+          <p class="site-footer__mail">hello@teplychas.example</p>
+        </div>
+
+        <div class="site-footer__hours">
+          <p class="site-footer__label">Часы</p>
+          <dl><div><dt>Пн–Пт</dt><dd>08:00–22:00</dd></div><div><dt>Сб–Вс</dt><dd>09:00–22:00</dd></div></dl>
+          <a class="site-footer__booking" href="#booking">Забронировать столик <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>© 2026 «Тёплый час». Кофейня, адрес, команда и события вымышлены.</p>
+        <div><a href="sources.html">Источники и лицензии</a><a href="#main">Наверх <span aria-hidden="true">↑</span></a></div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
